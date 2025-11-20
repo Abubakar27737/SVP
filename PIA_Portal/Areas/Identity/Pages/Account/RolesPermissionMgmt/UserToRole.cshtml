@@ -1,0 +1,271 @@
+﻿@page
+@model PIA_Portal.Areas.Identity.Pages.Account.RolesPermissionMgmt.UserToRoleModel
+@{
+    string ThemeColour = PrefferedTheme.GetPreferedTheme();
+}
+
+<div class="page-title">
+    <h3>New Users</h3>
+    <div class="page-breadcrumb">
+        <ol class="breadcrumb">
+            <li><a href="/Index">Home</a></li>
+            <li class="active">Users</li>
+        </ol>
+    </div>
+</div>
+<div id="main-wrapper">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-@ThemeColour">
+                <div class="panel-body">
+                    <a class="btn btn-success" href="/Identity/Account/Users/Index" >Back to User Page</a>
+                    <div role="tabpanel">
+                        <!-- Nav tabs -->
+                        <ul class="nav nav-tabs nav-justified" role="tablist">
+                            <li role="presentation" class="active"><a href="#tab1" role="tab" data-toggle="tab"> Users in Roles</a></li>
+                            <li role="presentation"><a id="userToRoleTab" href="#tab2" role="tab" data-toggle="tab">Add Users to Roles</a></li>
+                        </ul>
+                        <!-- Tab panes -->
+                        <div class="tab-content">
+                            <div role="tabpanel" class="tab-pane active" id="tab1">
+                                <div class="panel-body">
+                                    <form method="post" class="form-inline">
+                                        <div class="form-group">
+                                            <select asp-for="RoleSelected" onchange="GetUinR(this)" class="form-control" asp-items="ViewBag.RoleSelected"></select>
+                                        </div>
+                                    </form>
+                                    <div class="panel"></div>
+                                    <form method="post">
+                                        <table id="UserRoleTable" style="overflow-x" class="table table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>EmployeeId</th>
+                                                    <th>Name</th>
+                                                    <th>Department</th>
+                                                    <th>Email</th>
+                                                    <th>IsActive</th>
+                                                    <th>IsInternalUser</th>
+                                                    <th>InstitutionCode</th>
+                                                    <th>Title</th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="UserList">
+                                                @for (int i = 0; i < Model.UsersInRole.Count; i++)
+                                                {
+                                                    <tr name="Row_Parent">
+                                                        <td scope="row">@(i + 1)</td>
+                                                        <td>@Model.UsersInRole[i].EmployeeId</td>
+                                                        <td>@Model.UsersInRole[i].Name</td>
+                                                        <td>@Model.UsersInRole[i].Department</td>
+                                                        <td>@Model.UsersInRole[i].Email</td>
+                                                        <td>@Model.UsersInRole[i].IsActive</td>
+                                                        <td>@Model.UsersInRole[i].IsInternalUser</td>
+                                                        <td>@Model.UsersInRole[i].InstitutionCode</td>
+                                                        <td>@Model.UsersInRole[i].Title</td>
+                                                        <td><input type="hidden" name="seQ_ID" value="@Model.UsersInRole[i].Id" /><button type="button" name="RemoveRole" onclick="RemoveUsers(this)" class="btn btn-default btn-xs btn-danger">X</button></td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </form>
+                                </div>
+                            </div>
+                            <div role="tabpanel" class="tab-pane" id="tab2">
+                                <div class="panel-body">
+                                    <form method="post" class="form-inline">
+                                        <div class="form-group">
+                                            <select asp-for="ChoosenUser" class="form-control" asp-items="ViewBag.ChoosenUser"></select>
+                                        </div>
+                                        <div class="form-group">
+                                            <select asp-for="RoleSelected" id="rs2" class="form-control" asp-items="ViewBag.RoleSelected"></select>
+                                        </div>
+                                        <button type="button" onclick="AddU2R(this)" class="btn btn-info">Add Role</button>
+                                    </form>
+                                    <div class="panel"></div>
+                                    <form method="post">
+                                        <table id="UserRoleTable" class="table table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Name</th>
+                                                    <th>Description</th>
+                                                    <th>Remove</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="RoleList">
+                                                @if(Model.RolesInUser != null)
+                                                {
+                                                    @for (int i = 0; i < Model.RolesInUser.Count; i++)
+                                                    {
+                                                        <tr name="Row_Parent">
+                                                            <td scope="row">@(i + 1)</td>
+                                                            <td>@Model.RolesInUser[i].Name</td>
+                                                            <td>@Model.RolesInUser[i].Description</td>
+                                                            <td><input type="hidden" name="seQ_ID" value="@Model.RolesInUser[i].Id" /> <button type="button" name="RemoveRole" onclick="RemoveUser(this)" class="btn btn-default btn-xs btn-danger">X</button></td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="panel panel-@ThemeColour">
+
+            </div>
+        </div>
+    </div><!-- Row -->
+</div><!-- Main Wrapper -->
+
+@section Scripts{
+    <script type="text/javascript">
+        $(document).ready(function () {
+            //alert('started');
+            $("[name=ChoosenUser]").change(function () {
+                var thisvalue = $(this).val();
+                //alert(thisvalue);
+                $.get('?handler=UserRoles&IdOfUser=' + thisvalue).done(function (response) {
+                    //alert(response[0].name);
+                    $('#RoleList').empty();
+                    $.each(response, function (i, permission) {
+
+                        var item = `<tr name="Row_Parent"><td scope="row">${i + 1}</td><td>${permission.name}</td><td>${permission.description}</td><td><input type="hidden" name="seQ_ID" value="${permission.id}"/><button type="button" name="RemoveRole" onclick="RemoveUser(this)" class="btn btn-default btn-xs btn-danger">X</button></td>
+                    </tr>`;
+                        $('#RoleList').append(item);
+                    });
+                });
+            });
+            const urlParams = new URLSearchParams(window.location.search);
+            const myParam = urlParams.get('userid');
+            if(myParam !== null && myParam.length > 0)
+            {   
+                document.getElementById("ChoosenUser").value = myParam;
+                document.getElementById('userToRoleTab').click();
+            }
+        });
+
+        function GetUinR(thisRole) {
+            var thisvalue = $(thisRole).val();
+            //alert(thisvalue);
+            $.get('?handler=RolesUser&IdOfRole=' + thisvalue).done(function (response) {
+                //alert(response[0].name);
+                $('#UserList').empty();
+                $.each(response, function (i, user) {
+
+                    var item = `<tr name="Row_Parent"><td scope="row">${i + 1}</td><td>${user.employeeId}</td><td>${user.name}</td><td>${user.department}</td><td>${user.email}</td><td>${user.isActive}</td><td>${user.isInternalUser}</td><td>${user.institutionCode}</td><td>${user.title}</td><td><input type="hidden" name="seQ_ID" value="${user.id}"/><button type="button" name="RemoveRole" onclick="RemoveUsers(this)" class="btn btn-default btn-xs btn-danger">X</button></td>
+                    </tr>`;
+                    $('#UserList').append(item);
+                });
+            });
+        }
+
+        function AddU2R (thisone) {
+            var RoleSelected = $("#rs2").val();
+            var ChoosenUser = $("[name=ChoosenUser]").val();
+            //alert(RoleSelected + "   " + ChoosenUser);
+            var hiddenVerification = $(thisone).siblings("[name=__RequestVerificationToken]").attr("value");
+            //var ALength = $("#AddToModal").children('tbody').children('tr').length;
+
+            $.ajax({
+                type: "POST",
+                url: "?handler=AddRoleToUser",
+                beforeSend: function (xhr) {
+                    xhr.setRequestHeader("XSRF-TOKEN", hiddenVerification);
+                },
+                data: JSON.stringify({
+                    UserId: ChoosenUser,
+                    RoleId: RoleSelected
+                }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    alert(response.gg);
+                    if (response.gg == "success"){
+                        var item = `<tr name="Row_Parent"><td scope="row">i</td><td>${response.dd}</td><td>${response.ee}</td><td><input type="hidden" name="seQ_ID" value="${response.ff}"/><button type="button" name="RemoveRole" onclick="RemoveUser(this)" class="btn btn-default btn-xs btn-danger">X</button></td>
+                    </tr>`;
+                        $("#RoleList").append(item);
+                    }
+                },
+                error: function (response) {
+                    alert(response + " error");
+                },
+                failure: function (response) {
+                    alert(response + " failed");
+                }
+            });
+        }
+
+        function RemoveUsers(thisone) {
+            //alert("Starting");
+            var id = $(thisone).siblings("[name=seQ_ID]").attr("value");
+            var roleid = $("[name=RoleSelected]").val();
+            var hiddenVerification = $('#UserRoleTable').siblings("[name=__RequestVerificationToken]").attr("value");
+            //var ALength = $("#AddToModal").children('tbody').children('tr').length;
+            //alert("Start Removing");
+            $.ajax({
+                type: "POST",
+                url: "?handler=RemoveUserFromRole",
+                beforeSend: function (xhr) {
+                    xhr.setRequestHeader("XSRF-TOKEN", hiddenVerification);
+                },
+                data: JSON.stringify({
+                    UserId: id,
+                    RoleId: roleid
+                }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    alert(response.dd);
+                    if (response.dd = "Success") {
+                        $(thisone).parents("[name=Row_Parent]").remove();
+                    }
+                },
+                error: function (response) {
+                    alert(response + " error");
+                },
+                failure: function (response) {
+                    alert(response + " failed");
+                }
+            });
+        }
+        function RemoveUser(thisone) {
+            //alert("Starting");
+            var roleid = $(thisone).siblings("[name=seQ_ID]").attr("value");
+            var id = $("[name=ChoosenUser]").val();
+            var hiddenVerification = $('#UserRoleTable').siblings("[name=__RequestVerificationToken]").attr("value");
+            //var ALength = $("#AddToModal").children('tbody').children('tr').length;
+            //alert("Start Removing");
+            $.ajax({
+                type: "POST",
+                url: "?handler=RemoveUserFromRole",
+                beforeSend: function (xhr) {
+                    xhr.setRequestHeader("XSRF-TOKEN", hiddenVerification);
+                },
+                data: JSON.stringify({
+                    UserId: id,
+                    RoleId: roleid
+                }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    alert(response.dd);
+                    if (response.dd = "Success") {
+                        $(thisone).parents("[name=Row_Parent]").remove();
+                    }
+                },
+                error: function (response) {
+                    alert(response + " error");
+                },
+                failure: function (response) {
+                    alert(response + " failed");
+                }
+            });
+        }
+    </script>
+}

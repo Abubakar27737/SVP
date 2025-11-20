@@ -1,0 +1,265 @@
+﻿@page
+@model PIA_Portal.Pages.FXRequest.RequestFormModel
+@{
+    ViewData["Title"] = "FX Request Form";
+    string ThemeColour = PrefferedTheme.GetPreferedTheme();
+    if (Model.IsFullyReadOnly)
+    {
+        Layout = null;
+    }
+}
+
+<div id="main-wrapper">
+    <div class="wrapper wrapper-content animated fadeInRight">
+        @if(!Model.IsFullyReadOnly){
+        <div class="page-title">
+            <h3>Fx Request Form</h3>
+            <div class="page-breadcrumb">
+                <ol class="breadcrumb">
+                    <li><a href="/Dashboard">Home</a></li>
+                    <li class="active">Fx Request Form</li>
+                </ol>
+            </div>
+            </div>
+        }
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="panel-heading clearfix">
+                    @*<h4 class="panel-title">FX Request Form Details</h4>*@
+                </div>
+                <div class="panel panel-@ThemeColour">
+                    <div class="panel-body">
+                        @if (Model.FxRequest?.TED2FI_CorrectionRemarks != null && !Model.IsFullyReadOnly)
+                        {
+                            <div class="alert alert-danger alert-dismissible fade in" role="alert">
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>
+                                <h4>You got an error!</h4>
+                                <p>@Model.FxRequest.TED2FI_CorrectionRemarks</p>
+                            </div>
+                        }
+
+                        <form id="fxRequestForm" method="post" enctype="multipart/form-data" class="form-horizontal">
+                            @if (Model.FxRequest?.Id != null && Model.FxRequest?.Id != default)
+                            {
+                                <input type="hidden" asp-for="FxRequest.Id" />
+                            }
+                            <div class="panel-body">
+                                @{
+                                    var formReadOnlyStatus = Model.FormIsReadOnly || Model.IsFullyReadOnly;
+                                }
+                                <div class="ibox float-e-margins">
+                                    <div class="ibox-title">
+                                        <hr style="border:none; height:2px; background-color: #d3cccc" /><h5>SECTION 1: FX Requester Form</h5><hr />
+                                    </div>
+                                    <div class="ibox-content">
+                                        <div class="row">
+                                            @if (!formReadOnlyStatus)
+                                            {
+                                                <div class="col-lg-6">
+                                                    <dl class="dl-horizontal">
+                                                        <dt style="padding-right:10px">Form M Number (BA/CB) #:</dt>
+                                                        <dd><input asp-for="FxRequest.FormMNumber" style="border-radius:3px;border-width:1.2px;min-width:300px" type="text" /> </dd>
+                                                        <dt style="padding-top: 15px; padding-right:10px">TIN:</dt>
+                                                        <dd style="padding-top: 15px"><input asp-for="FxRequest.TIN" style="border-radius:3px;border-width:1.2px;min-width:300px" type="text" /> </dd>
+                                                        <dt style="padding-top: 15px; padding-right:10px">Name of Requestor:</dt>
+                                                        <dd style="padding-top: 15px"><input asp-for="FxRequest.NameOfRequestor" style="border-radius:3px;border-width:1.2px;min-width:300px" type="text" /> </dd>
+                                                        <dt style="padding-top: 15px; padding-right:10px">Account Number:</dt>
+                                                        <dd style="padding-top: 15px"><input asp-for="FxRequest.AccountNumber" style="border-radius:3px;border-width:1.2px;min-width:300px" type="text" /> </dd>
+                                                    </dl>
+                                                </div>
+                                                <div class="col-lg-6" id="cluster_info">
+                                                    <dl class="dl-horizontal">
+                                                        <dt style="padding-right:10px">Amount:</dt>
+                                                        <dd> <input asp-for="FxRequest.Amount" style="border-radius:3px;border-width:1.2px;min-width:300px" type="text" /> </dd>
+                                                        <dt style="padding-top: 15px; padding-right:10px">Reason for Request:</dt>
+                                                        <dd style="padding-top: 15px"> <input asp-for="FxRequest.ReasonForRequest" style="border-radius:3px;border-width:1.2px;min-width:300px" type="text" /> </dd>
+                                                        <dt style="padding-top: 15px; padding-right:10px">Currency:</dt>
+                                                        <dd style="padding-top: 15px">
+                                                            <select asp-for="FxRequest.CurrencyId" style="border-radius:3px;border-width:1.2px;min-width:300px" type="text">
+                                                                <option>Select Currency</option>
+                                                                @foreach (var item in Model.FxCurrencies)
+                                                                {
+                                                                    <option value="@item.Id">@item.Name</option>
+                                                                }
+                                                            </select>
+                                                        </dd>
+                                                    </dl>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="col-lg-6">
+                                                    <dl class="dl-horizontal">
+                                                        <dt style="padding-right:10px">Form M Number (BA/CB)#:</dt>
+                                                        <dd><input asp-for="FxRequest.FormMNumber" style="border-radius:3px;border-width:1.2px;min-width:300px" type="text" readonly /> </dd>
+                                                        <dt style="padding-top: 15px; padding-right:10px">TIN:</dt>
+                                                        <dd style="padding-top: 15px"><input asp-for="FxRequest.TIN" style="border-radius:3px;border-width:1.2px;min-width:300px" type="text" readonly /> </dd>
+                                                        <dt style="padding-top: 15px; padding-right:10px">Name of Requestor:</dt>
+                                                        <dd style="padding-top: 15px"><input asp-for="FxRequest.NameOfRequestor" style="border-radius:3px;border-width:1.2px;min-width:300px" type="text" readonly /> </dd>
+                                                        <dt style="padding-top: 15px; padding-right:10px">Account Number:</dt>
+                                                        <dd style="padding-top: 15px"><input asp-for="FxRequest.AccountNumber" style="border-radius:3px;border-width:1.2px;min-width:300px" type="text" readonly /> </dd>
+                                                    </dl>
+                                                </div>
+                                                <div class="col-lg-6" id="cluster_info">
+                                                    <dl class="dl-horizontal">
+                                                        <dt style="padding-right:10px">Amount:</dt>
+                                                        <dd> <input asp-for="FxRequest.Amount" style="border-radius:3px;border-width:1.2px;min-width:300px" type="text" readonly /> </dd>
+                                                        <dt style="padding-top: 15px; padding-right:10px">Reason for Request:</dt>
+                                                        <dd style="padding-top: 15px"> <input asp-for="FxRequest.ReasonForRequest" style="border-radius:3px;border-width:1.2px;min-width:300px" type="text" readonly /> </dd>
+                                                        <dt style="padding-top: 15px; padding-right:10px">Currency:</dt>
+                                                        <dd style="padding-top: 15px">
+                                                            <input asp-for="FxRequest.FxCurrency.Name" style="border-radius:3px;border-width:1.2px;min-width:300px" type="text" readonly />
+                                                        </dd>
+                                                    </dl>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="ibox float-e-margins">
+                                    <div class="ibox-title">
+                                        <hr style="border:none; height:2px; background-color: #d3cccc" /><h5>SECTION 2: Supporting Docments</h5><hr />
+                                    </div>
+                                    <div class="ibox-content">
+                                        <div class="row">
+                                            <div class="col-lg-12">
+                                                @if (Model.IsFullyReadOnly)
+                                                {
+                                                    <div>
+                                                        <ul>
+                                                            @foreach (var attachment in Model.AllAttachments)
+                                                            {
+                                                                <li>
+                                                                    @if (string.IsNullOrWhiteSpace(attachment.FileLocation))
+                                                                    {
+                                                                        <span style="padding-right:30px">@attachment.FxAttachmentTypeName</span>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <a href="/FXRequest/RequestForm?handler=DownloadAttachment&id=@attachment.Id" style="padding-right:30px">@attachment.FxAttachmentTypeName</a>
+                                                                    }
+                                                                </li>
+                                                            }
+                                                        </ul>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    @if (Model.IsNewForm)
+                                                    {
+                                                        <div class="alert alert-danger" role="alert" style="text-align:center">
+                                                            Each attachment must have a maximum of 2mb, pdf files only.
+                                                        </div>
+                                                        <div class="clearfix"></div>
+                                                        <dl class="dl-horizontal">
+                                                            @foreach (var item in Model.AllAttachmentTypes)
+                                                            {
+                                                                var multipleFileStatus = item.IsSingleUpload ? "" : "multiple";
+                                                                <dt style="padding-top: 15px; padding-right:10px">@item.Id:</dt>
+                                                                <dd style="padding-top: 15px"><input style="border-radius:3px;border-width:1.2px;min-width:300px" name="@item.Id" type="file" accept="application/pdf" @multipleFileStatus /> </dd>
+                                                            }
+                                                        </dl>
+                                                    }
+                                                    else
+                                                    {
+                                                        var modifiableAttachments = Model.AllAttachments.Where(x => x.IsApproved != true).ToList();
+                                                        var readonlyAttachments = Model.AllAttachments.Where(x => x.IsApproved == true).ToList();
+
+                                                        <dl class="dl-horizontal">
+                                                            @foreach (var item in modifiableAttachments)
+                                                            {
+                                                                var multipleFileStatus = Model.AllAttachmentTypes.FirstOrDefault(x => x.Id == item.FxAttachmentTypeName)?.IsSingleUpload == true ? "" : "multiple";
+                                                                <dt style="padding-top: 15px; padding-right:10px">@item.FxAttachmentTypeName:</dt>
+                                                                <dd style="padding-top: 15px"><input style="border-radius:3px;border-width:1.2px;min-width:300px" name="@item.FxAttachmentTypeName" type="file" accept="application/pdf" @multipleFileStatus /> </dd>
+                                                            }
+                                                        </dl>
+                                                        @if (readonlyAttachments != null && readonlyAttachments.Any())
+                                                        {
+                                                            <div>
+                                                                <ul>
+                                                                    @foreach (var attachment in readonlyAttachments)
+                                                                    {
+                                                                        <li>
+                                                                            @if(string.IsNullOrWhiteSpace(attachment.FileLocation))
+                                                                            {
+                                                                                <span style="padding-right:30px">@attachment.FxAttachmentTypeName</span>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <a href="/FXRequest/RequestForm?handler=DownloadAttachment&id=@attachment.Id" style="padding-right:30px">@attachment.FxAttachmentTypeName</a>
+                                                                            }
+                                                                        </li>
+                                                                    }
+                                                                </ul>
+                                                            </div>
+                                                        }
+                                                    }
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                @if (!Model.IsFullyReadOnly)
+                                {
+                                    <button type="submit" @*onclick="submitFxRequestForm()"*@ style="float:right; height:35px; border-radius:3px" class="btn btn-info">Submit FX Request</button>
+                                }
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial" />
+    <script type="text/javascript">
+
+        function submitFxRequestForm() {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/FXRequest/RequestForm");
+            xhr.onload = function (event) {
+                //alert("Success, server responded with: " + event.target.response); // raw response
+                document.getElementById('dialog').innerHTML = 'Saved Successfully';
+                $("#dialog").dialog("open");
+                var response = JSON.parse(event.target.response); console.log(response);
+                location.reload();
+            };
+            xhr.onerror = function (event) {
+                console.log(event.target.response);
+                document.getElementById('dialog').innerHTML = event.target.response.responseText + '<p style="text-align:center">--> Contact CBN with a screenshot of the error above. If there isnt any error above, kindly reload your page and try again. <--</p>';
+                $("#dialog").dialog("open");
+                //alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            xhr.onabort = function (event) {
+                console.log(event.target.response);
+                document.getElementById('dialog').innerHTML = 'Error -(aborted), server responded with: ' + event.target.response.responseText;
+                $("#dialog").dialog("open");
+                //alert("Error -(aborted), server responded with: " + event.target.response); // raw response
+            };
+            // or onerror, onabort
+            var formData = new FormData(document.getElementById("fxRequestForm"));
+            xhr.send(formData);
+        }
+
+        function isEmptyOrSpaces(str) {
+            return str === null || str.match(/^ *$/) !== null;
+        }
+
+        $(document).ready(function () {
+            var error = @Html.Raw(Model.Error);
+            if (error == 'none') {
+                document.getElementById('dialog').innerHTML = 'Saved Successfully';
+                $("#dialog").dialog("open");
+            }
+            else if (error == '_') {
+
+            } else {
+                document.getElementById('dialog').innerHTML = 'Error -(aborted), server responded with: ' + error;
+                $("#dialog").dialog("open");
+            }
+        });
+    </script>
+}

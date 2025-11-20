@@ -1,0 +1,224 @@
+﻿@page
+@using PIA_Model.Models
+@model PIA_Portal.Pages.FXRequest.FXRequestWorkflowModel
+@{
+    Layout = null;
+    string classStyle1 = Model.LoggedInUser.IsInternalUser ? "col-lg-8" : "col-lg-12";
+    string classStyle2 = Model.LoggedInUser.IsInternalUser ? "col-lg-4" : "col-lg-12";
+}
+@if (!Model.LoggedInUser.IsInternalUser)
+{
+    <div class="@classStyle2">
+        <div class="panel panel-info">
+            <div class="panel-heading">Task Status</div>
+            <div class="panel-body">
+                <dl class="dl-horizontal">
+                    <dt>Stage :</dt>
+                    <dd>@Model.FxRequest.Stage</dd>
+                    <dt>Status :</dt>
+                    <dd>@Model.FxRequest.ApprovalStatus</dd>
+                    @if (@Model.FxRequest.AssignedUser != null && Model.LoggedInUser.IsInternalUser)
+                    {
+                        <dt>Current Owner :</dt>
+                        <dd>@Model.FxRequest.AssignedUser.Name</dd>
+                    }
+                    @if (@Model.FxRequest.AssignedByUser != null && Model.LoggedInUser.IsInternalUser)
+                    {
+                        <dt>Assigned By :</dt>
+                        <dd>@Model.FxRequest.AssignedByUser.Name</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+}
+<div class="@classStyle1">
+    <div class="ibox float-e-margins">
+        <div class="text-center float-e-margins p-md">
+            <h2>Task Timeline <span><a href="#" target="_self" class="btn btn-sm btn-primary" style="background-color:#1ab394; border-radius:3px" id="leftVersion">Change view</a></span></h2>
+        </div><br /><hr />
+        <div class="ibox-content" id="ibox-content">
+            <section id="cd-timeline" class="cd-container">
+                @if (Model.FxWorkflowCommunications != null)
+                {
+                    @foreach (var item in Model.FxWorkflowCommunications)
+                    {
+                        string groupIcon = "fa fa-comments";
+                        @*if ((Model.FxWorkflowCommunications.IndexOf(item) + 1) % 2 == 0)
+                {
+                groupIcon = "fa fa-map-marker";
+                }*@
+                        <div class="cd-timeline-block">
+                            <div class="cd-timeline-img cd-danger">
+                                <i class="@groupIcon"></i>
+                            </div> <!-- cd-timeline-img -->
+
+                            <div class="cd-timeline-content">
+                                <h2>@item.Subject</h2>
+                                <p>@item.Message</p>
+                                @if (Model.LoggedInUser.IsInternalUser)
+                                {
+                                    <b style="font-size:small; float:right; margin-top:0px; padding-top:0px">@item.FromPIAUser?.Name <span><i class="fa fa-long-arrow-right"></i></span> @item.ToPIAUser</b>
+                                }<span class="cd-date">@item.CreatedDate</span>
+                            </div> <!-- cd-timeline-content -->
+                        </div> <!-- cd-timeline-block -->
+                    }
+                }
+            </section>
+        </div>
+    </div>
+</div>
+@if (Model.LoggedInUser.IsInternalUser)
+{
+    <div class="col-lg-4">
+        @{
+            var disabledStatus = (Model.FxRequest.ApprovalStatus == nameof(WorkflowStatus.PENDING)) ? "" : "disabled";
+        }
+
+        <div class="panel panel-info">
+            <div class="panel-heading">Task Status</div>
+            <div class="panel-body">
+                <dl class="dl-horizontal">
+                    <dt>Stage :</dt>
+                    <dd>@Model.FxRequest.Stage</dd>
+                    <dt>Status :</dt>
+                    <dd>@Model.FxRequest.ApprovalStatus</dd>
+                    @if (@Model.FxRequest.AssignedUser != null && Model.LoggedInUser.IsInternalUser)
+                    {
+                        <dt>Current Owner :</dt>
+                        <dd>@Model.FxRequest.AssignedUser.Name</dd>
+                    }
+                    @if (@Model.FxRequest.AssignedByUser != null && Model.LoggedInUser.IsInternalUser)
+                    {
+                        <dt>Assigned By :</dt>
+                        <dd>@Model.FxRequest.AssignedByUser.Name</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                Task Action
+            </div>
+            <div class="panel-body">
+                <!--if logged in user is the current owner of the task-->
+                @if (@Model.IsOwner && (await AuthorizationService.AuthorizeAsync(User, "PermissionFxEscalate&De-escalateTask")).Succeeded)
+                {
+                    <div>
+                        <form name="processForm">
+                            <input asp-for="FxRequest.Id" hidden />
+                            <div class="form-group">
+                                <label class="control-label">Task Status</label>
+                                <input asp-for="FxRequest.ApprovalStatus" class="form-control" readonly />
+                            </div>
+                            <div class="form-group">
+                                <label class="control-label">Action</label>
+                                <select class="form-control" onchange="fetchCorrespondingUsers(this)" required disabledStatus>
+                                    <option></option>
+                                    @if (@Model.HasParentRole)
+                                    {
+                                        <option value="ESCALATION">Escalate</option>
+                                    }
+                                    <option value="DEESCALATION">De-Escalate</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="control-label">Assign To</label>
+                                <select id="workflowEscalationUsers" class="form-control" required disabledStatus>
+                                    <option></option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="control-label">Message Subject</label>
+                                <input id="workflowSubject" class="form-control" required disabledStatus />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="control-label">Message</label>
+                                <textarea id="workflowMessage" class="form-control" required disabledStatus></textarea>
+                            </div>
+
+                            <button class="btn btn-primary" onclick="submitTaskAction('')" type="button" disabledStatus>Submit Action</button>
+
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <div>
+                        <p>YOU ARE NOT THE CURRENT OWNER OF THIS CASE</p>
+                    </div>
+                }
+            </div>
+        </div>
+        <!--if logged in user is the current owner of the task and also the highest group in the escalation hierachy and task is still open-->
+        <div class="panel panel-danger">
+            <div class="panel-heading">
+                Return Form to Financial Institution
+            </div>
+            <div class="panel-body">
+                <div>
+                    @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionReturnFxRequestFormToFinancialInstitution")).Succeeded)
+                    {
+                        @if (Model.IsOwner)
+                        {
+                            <form name="returnFxRequestFormToFinancialInstitution">
+                                <div class="form-group">
+                                    <label class="control-label">Note to Financial Institution: </label>
+                                    <textarea id="noteToFinancialInstitution" class="form-control" required></textarea>
+                                </div>
+
+                                <button class="btn btn-danger" onclick="returnFxRequestFormToFinancialInstitutionAction()" type="button"> Return Fx Request to FI</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <div>
+                                <p>YOU ARE NOT THE CURRENT OWNER OF THIS CASE</p>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="panel panel-danger">
+            <div class="panel-heading">
+                CLOSE TASK
+            </div>
+            <div class="panel-body">
+                <div>
+                    @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionCloseFxTaskWorkflow")).Succeeded)
+                    {
+                        @if (Model.IsOwner)
+                        {
+                            <form id="closeFxRequestForm" enctype="multipart/form-data" method="post">
+                                <div class="form-group">
+                                    <input asp-for="FxMyTaskCloseViewModel.fxRequestId" hidden />
+                                    <label class="control-label">Status</label>
+                                    <select asp-for="FxMyTaskCloseViewModel.status" class="form-control" required disabledStatus>
+                                        <option value="APPROVED">APPROVE</option>
+                                        <option value="REJECTED">REJECT</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label">Upload Approval/Rejection file</label>
+                                    <input class="form-control" name="approval" type="file" />
+                                </div>
+
+                                <button class="btn btn-danger" type="button" onclick="closeFxTaskflow()" @disabledStatus>Submit Action</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <div>
+                                <p>YOU ARE NOT THE CURRENT OWNER OF THIS CASE</p>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}

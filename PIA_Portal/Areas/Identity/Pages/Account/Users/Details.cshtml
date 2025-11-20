@@ -1,0 +1,113 @@
+﻿@page
+@model PIA_Portal.Areas.Identity.Pages.Account.Users.DetailsModel
+@{
+    string ThemeColour = PrefferedTheme.GetPreferedTheme();
+}
+
+<div class="page-title">
+    <h3>Upload Return Status</h3>
+    <div class="page-breadcrumb">
+        <ol class="breadcrumb">
+            <li><a href="/Index">Home</a></li>
+            <li><a href="#">Account Management</a></li>
+            <li class="active">Details</li>
+        </ol>
+    </div>
+</div>
+<hr />
+<div id="main-wrapper">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-@ThemeColour">
+                <div class="panel-body">
+                    <div class="table-agile-info">
+                        <div class="panel panel-default" style="overflow-x:auto">
+                            @if (@Model.DeletePage)
+                            {<h3>Are you sure you want to deactivate this?</h3>}
+                            <div>
+                                <h4>User</h4>
+                                <hr />
+                                <dl class="dl-horizontal">
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.user.Name)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.user.Name)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.user.UserName)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.user.UserName)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.user.Email)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.user.Email)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.user.PhoneNumber)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.user.PhoneNumber)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.user.AccessFailedCount)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.user.AccessFailedCount)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.user.InstitutionCode)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.user.InstitutionCode)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.user.CreatedBy)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.user.CreatedBy)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.user.DateCreated)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.user.DateCreated)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.user.IsActive)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.user.IsActive)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.user.LastDateModified)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.user.LastDateModified)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.user.LastModifiedBy)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.user.LastModifiedBy)
+                                    </dd>
+                                </dl>
+                                @if (@Model.DeletePage)
+                                {
+                                    <form method="post">
+                                        <input type="hidden" asp-for="user.Id" />
+                                        <input type="submit" value="Deactivate" class="btn btn-default" /> |
+                                        <a asp-page="./Index">Back to List</a>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div><!-- Row -->

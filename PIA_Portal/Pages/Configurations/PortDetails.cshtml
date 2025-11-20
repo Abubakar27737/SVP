@@ -1,0 +1,84 @@
+﻿@page
+@model PIA_Portal.Pages.Configurations.PortDetailsModel
+@{
+    ViewData["Title"] = "PortDetails";
+    string ThemeColour = PrefferedTheme.GetPreferedTheme();
+}
+
+<div class="page-title">
+    <h3>System Data</h3>
+    <div class="page-breadcrumb">
+        <ol class="breadcrumb">
+            <li><a href="/Index">Home</a></li>
+            <li><a href="#">Configurations</a></li>
+            <li class="active">Port Details</li>
+        </ol>
+    </div>
+</div>
+<hr />
+<div id="main-wrapper">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-@ThemeColour">
+                <div class="panel-body">
+                    <div class="table-agile-info">
+                        <div class="panel panel-default" style="overflow-x:auto">
+                            @if (@Model.DeletePage && (await AuthorizationService.AuthorizeAsync(User, "PermissionDeactivatePort")).Succeeded)
+                            {<h3>Are you sure you want to deactivate this?</h3>}
+                            <div>
+                                <h4>Product</h4>
+                                <hr />
+                                <dl class="dl-horizontal">
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.Port.Name)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.Port.Name)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.Port.IsActive)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.Port.IsActive)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.Port.CreatedDate)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.Port.CreatedDate)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.Port.CreatedBy)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.Port.CreatedByUser.Name)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.Port.ModifiedDate)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.Port.ModifiedDate)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.Port.ModifiedBy)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.Port.ModifiedByUser.Name)
+                                    </dd>
+                                </dl>
+                                @if (@Model.DeletePage && (await AuthorizationService.AuthorizeAsync(User, "PermissionDeactivatePort")).Succeeded)
+                                {
+                                    <form method="post">
+                                        <input type="hidden" asp-for="Port.Id" />
+                                        <input type="submit" value="Deactivate" class="btn btn-default" /> |
+                                        <a asp-page="./SystemData">Back to List</a>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div><!-- Row -->

@@ -1,0 +1,352 @@
+﻿@page
+@model PIA_Portal.Areas.Identity.Pages.Account.Users.IndexModel
+@{
+    string ThemeColour = PrefferedTheme.GetPreferedTheme();
+}
+
+<div class="page-title">
+    <h3>New Users</h3>
+    <div class="page-breadcrumb">
+        <ol class="breadcrumb">
+            <li><a href="/Index">Home</a></li>
+            <li class="active">Users</li>
+        </ol>
+    </div>
+</div>
+<div class="col-md-12">
+    <div class="panel panel-@ThemeColour">
+        <div class="panel-body">
+            @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionCreateUsers")).Succeeded)
+            {
+                <form class="form-inline">
+                    @*<button type="button" class="btn btn-success" data-toggle="modal" data-target=".bs-example-modal-sm">New User</button>*@
+                    <button type="button" class="btn btn-success" onclick="showCreateUserModal()">New User</button>
+                </form>
+                <div class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                <h4 class="modal-title" id="mySmallModalLabel">New User</h4>
+                            </div>
+                            <form id="createUserForm" method="post" class="form-horizontal">
+                                <div class="panel panel-@ThemeColour">
+                                    <div class="panel-body">
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">User Type</label>
+                                            <div class="col-sm-10">
+                                                @*<select asp-for="Input.UserType" class="form-control m-b-sm">*@
+                                                <select asp-for="Input.UserType" class="form-control m-b-sm" onchange="selectFields(this.value)">
+                                                    <option></option>
+                                                    @if (Model.user.IsInternalUser)
+                                                    {
+                                                        <option value="Internal">Internal</option>
+                                                    }
+                                                    <option value="External">External</option>
+                                                </select>
+                                                <span asp-validation-for="Input.UserType" class="text-danger"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Username</label>
+                                            <div class="col-sm-8">
+                                                <input asp-for="Input.Username" class="form-control m-b-sm" placeholder="UserName">
+                                            </div>
+                                            @*<button id="searchbtnad" type="button" onclick="searchAD()" class="btn btn-success">Search</button>*@
+                                            <span asp-validation-for="Input.Username" class="text-danger"></span>
+                                        </div>
+                                        @if (Model.user.IsInternalUser)
+                                        {
+                                            <div class="form-group" id="FICode">
+                                                <label class="col-sm-2 control-label">Institution</label>
+                                                <div class="col-md-10">
+                                                    <select asp-for="Input.InstitutionCode" asp-items="ViewBag.InstitutionCode" class="form-control m-b-sm">
+                                                        <option></option>
+                                                    </select>
+                                                </div>
+                                                <span asp-validation-for="Input.InstitutionCode" class="text-danger"></span>
+                                            </div>
+                                        }
+
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Full Name</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="Input.Name" class="form-control m-b-sm" placeholder="Full Name">
+                                            </div>
+                                            <span asp-validation-for="Input.Name" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Employee Id</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="Input.EmployeeId" class="form-control m-b-sm" placeholder="Employee Id">
+                                            </div>
+                                            <span asp-validation-for="Input.EmployeeId" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Phone Number</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="Input.PhoneNumber" class="form-control m-b-sm" placeholder="Phone Number" type="tel">
+                                            </div>
+                                            <span asp-validation-for="Input.PhoneNumber" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="inputEmail3" class="col-sm-2 control-label">Email</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="Input.Email" class="form-control" placeholder="Email">
+                                            </div>
+                                            <span asp-validation-for="Input.Email" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="inputEmail3" class="col-sm-2 control-label">Title</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="Input.Title" class="form-control" placeholder="Title">
+                                            </div>
+                                            <span asp-validation-for="Input.Title" class="text-danger"></span>
+                                        </div>
+
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                                    <button type="button" id="SaveUser" class="btn btn-success" onclick="createUser()">Save User</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<div id="main-wrapper">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-@ThemeColour">
+                <div class="panel-body">
+                    <div class="table-responsive">
+                        <table id="example" class="display table" style="width: 100%; cellspacing: 0;">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.AllUsers[0].Name)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.AllUsers[0].UserName)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.AllUsers[0].InstitutionCode)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.AllUsers[0].PhoneNumber)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.AllUsers[0].Email)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.AllUsers[0].IsActive)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.AllUsers[0].CreatedBy)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.AllUsers[0].DateCreated)
+                                    </th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tfoot>
+                                <tr>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.AllUsers[0].Name)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.AllUsers[0].UserName)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.AllUsers[0].InstitutionCode)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.AllUsers[0].PhoneNumber)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.AllUsers[0].Email)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.AllUsers[0].IsActive)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.AllUsers[0].CreatedBy)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.AllUsers[0].DateCreated)
+                                    </th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                            <tbody>
+                                @foreach (var item in Model.AllUsers)
+                                {
+                                    <tr>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.Name)
+                                        </td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.UserName)
+                                        </td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.InstitutionCode)
+                                        </td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.PhoneNumber)
+                                        </td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.Email)
+                                        </td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.IsActive)
+                                        </td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.CreatedBy)
+                                        </td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.DateCreated)
+                                        </td>
+                                        <td>
+                                            <a asp-page="./Details" asp-route-userID="@item.Id">Details</a> |
+                                            @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionEditUsers")).Succeeded)
+                                            {
+                                                <a asp-area="Identity" asp-page="/Account/Manage/Index" asp-route-userID="@item.Id">Edit | </a>
+                                                <a asp-page="./Details" asp-route-userID="@item.Id" asp-route-deletePage="yes">Deactivate</a>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!-- Row -->
+</div><!-- Main Wrapper -->
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial" />
+    <script type="text/javascript">
+
+        function showCreateUserModal() {
+            $('.bs-example-modal-sm').appendTo("body").modal('show');
+        }
+
+        function searchAD() {
+            var qstring = $("#Input_Username").val();
+            var urlString = "/Identity/Account/Users/Index?handler=SearchAD&ADsan=" + qstring;
+            //alert(urlString);
+            $.ajax({
+                type: "GET",
+                url: urlString,
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    alert('Success');
+                    //$("#Input_InstitutionCode").val('00001');
+                    $("#Input_InstitutionCode").val("00001").change();
+                    $("#Input_Name").val(response.nm);
+                    $("#Input_UserType").val('Internal');
+                    $("#Input_EmployeeId").val(response.eid);
+                    $("#Input_PhoneNumber").val(response.phn);
+                    $("#Input_Email").val(response.ml);
+                    $("#Input_Title").val(response.tle);
+                    $("#SaveUser").removeAttr("disabled");
+                    $("#FICode").hide();
+                    $("#Input_Name").attr("readonly", true);
+                    if (response.phn == '') {
+                        $("#Input_PhoneNumber").attr("readonly", false);
+                    }
+                    $("#Input_EmployeeId").attr("readonly", true);
+                    $("#Input_Email").attr("readonly", true);
+                    $("#Input_Title").attr("readonly", true);
+                },
+                error: function (response) {
+                    alert(response.responseText + " error");
+                },
+                failure: function (response) {
+                    alert(response + " failed");
+                }
+            });
+        }
+
+        function selectFields(userType) {
+            //alert(userType);
+            if (userType == "Internal") {
+                $("#FICode").hide();
+            } else {
+                $("#FICode").show();
+            }
+        }
+
+        //function selectFields(userType) {
+        //    //alert(userType);
+        //    if (userType == "Internal") {
+        //        $("#FICode").hide();
+        //        $("#Input_Name").attr("readonly", true);
+        //        $("#Input_EmployeeId").attr("readonly", true);
+        //        $("#Input_PhoneNumber").attr("readonly", true);
+        //        $("#Input_Email").attr("readonly", true);
+        //        $("#Input_Title").attr("readonly", true);
+        //        $("#SaveUser").attr("disabled", "disabled");
+        //    } else {
+        //        $("#searchbtnad").hide();
+        //        $("#Input_Username").attr("readonly", false);
+        //        $("#FICode").show();
+        //        $("#Input_Name").attr("readonly", false);
+        //        $("#Input_EmployeeId").attr("readonly", false);
+        //        $("#Input_PhoneNumber").attr("readonly", false);
+        //        $("#Input_Email").attr("readonly", false);
+        //        $("#Input_Title").attr("readonly", false);
+        //        $("#SaveUser").removeAttr("disabled");
+        //    }
+        //}
+
+        function sortme(sorto, root) {
+            var search = $("[name=SearchString]").val();
+            var NoPerPage = $("[name=NoPerPage]").val();
+            //alert("sort started " + sorto + " " + search);
+            var FullUrlText = getRootUrl() + root + '?sortOrder=' + sorto + '&SearchString=' + search + '&NoPerPage=' + NoPerPage;
+            //alert(FullUrlText);
+            location.href = FullUrlText;
+        }
+
+        function createUser(){
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/Identity/Account/Users"); 
+            xhr.onload = function(event){ 
+                $('.bs-example-modal-sm').modal('hide');
+                //alert("Success, server responded with: " + event.target.response); // raw response
+                alert("Success"); // raw response
+                window.location.href = '/Identity/Account/RolesPermissionMgmt/UserToRole?userid=' + JSON.parse(event.target.response).id;
+            };
+            xhr.onerror = function(event){ 
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            xhr.onabort = function(event){ 
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            // or onerror, onabort
+            var formData = new FormData(document.getElementById("createUserForm")); 
+            xhr.send(formData);
+        }
+
+        function searchme(me, sorto, root) {
+            var search = $(me).val();
+            var NoPerPage = $("[name=NoPerPage]").val();
+            //alert("sort started " + sorto + " " + search);
+            var FullUrlText = getRootUrl() + root + '?sortOrder=' + sorto + '&SearchString=' + search + '&NoPerPage=' + NoPerPage;
+            //alert(FullUrlText);
+            location.href = FullUrlText;
+        }
+        function getRootUrl() {
+            return window.location.origin ? window.location.origin + '/' : window.location.protocol + '/' + window.location.host + '/';
+        }
+    </script>
+}

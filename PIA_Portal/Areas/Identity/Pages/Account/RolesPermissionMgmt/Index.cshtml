@@ -1,0 +1,303 @@
+﻿@page
+@model PIA_Portal.Areas.Identity.Pages.Account.RolesPermissionMgmt.IndexModel
+@{
+    string ThemeColour = PrefferedTheme.GetPreferedTheme();
+}
+
+<div class="page-title">
+    <h3>New Users</h3>
+    <div class="page-breadcrumb">
+        <ol class="breadcrumb">
+            <li><a href="/Index">Home</a></li>
+            <li class="active">Users</li>
+        </ol>
+    </div>
+</div>
+<div id="main-wrapper">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-@ThemeColour">
+                <div class="panel-body">
+                    <div class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                    <h4 class="panel-title" id="mySmallModalLabel">New Role</h4>
+                                </div>
+                                <form asp-page-handler="CreateRole" class="form-horizontal">
+                                    <div class="panel panel-@ThemeColour">
+                                        <div class="panel-body">
+                                            <div class="form-group">
+                                                <label class="col-sm-2 control-label">Role Name</label>
+                                                <div class="col-sm-10">
+                                                    <input asp-for="RoleName" class="form-control m-b-sm" type="text" placeholder="Enter Name">
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-sm-2 control-label">Role Description</label>
+                                                <div class="col-sm-10">
+                                                    <input asp-for="RoleDescription" class="form-control m-b-sm" type="text" placeholder="Enter Description">
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-sm-2 control-label">Is In Workflow</label>
+                                                <div class="col-md-10">
+                                                    <input asp-for="IsInWorkflow" type="checkbox" class="form-control" onchange="toggleRoleParentVisibility(this)">
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-sm-2 control-label">Role Is for External Users</label>
+                                                <div class="col-md-10">
+                                                    <input asp-for="IsExternalOnly" type="checkbox" class="form-control">
+                                                </div>
+                                            </div>
+                                            <div id="roleParentDivContainer" class="form-group" hidden>
+                                                <label class="col-sm-2 control-label">Role Parent in Workflow</label>
+                                                <div class="col-md-10">
+                                                    <select asp-for="RoleParentId" class="form-control" asp-items="ViewBag.RolesInWorkflow">
+                                                        <option></option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                                        <button type="submit" class="btn btn-success">Save</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div role="tabpanel">
+                        <!-- Nav tabs -->
+                        <ul class="nav nav-tabs nav-justified" role="tablist">
+                            <li role="presentation" class="active"><a href="#tab1" role="tab" data-toggle="tab">Roles</a></li>
+                            <li role="presentation"><a href="#tab2" role="tab" data-toggle="tab">Permissions</a></li>
+                            <li role="presentation"><a href="#tab3" role="tab" data-toggle="tab">Permission in Roles</a></li>
+                        </ul>
+                        <!-- Tab panes -->
+                        <div class="tab-content">
+                            <div role="tabpanel" class="tab-pane active" id="tab1">
+                                <div class="panel panel-@ThemeColour">
+                                    <div class="panel-heading clearfix">
+                                        <form class="form-inline">
+                                            @*<button type="button" class="btn btn-success" data-toggle="modal" data-target=".bs-example-modal-sm">New Role</button>*@
+                                            <button type="button" class="btn btn-success" onclick="showCreateRoleModal()">New Role</button>
+                                        </form>
+                                    </div>
+                                    <div class="panel-body">
+                                        <table class="table table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Role Name</th>
+                                                    <th>Date Created</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @for (int i = 0; i < Model.AllRoles.Count; i++)
+                                                {
+                                                    <tr title="@Model.AllRoles[i].Description">
+                                                        <td scope="row">@(i + 1)</td>
+                                                        <td>@Model.AllRoles[i].Name</td>
+                                                        <td>@Model.AllRoles[i].DateCreated</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            <div role="tabpanel" class="tab-pane" id="tab2">
+                                <div class="panel-body">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Name</th>
+                                                <th>Description</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @for (int i = 0; i < Model.AllPermissions.Count; i++)
+                                            {
+                                                <tr>
+                                                    <td scope="row">@(i + 1)</td>
+                                                    <td>@Model.AllPermissions[i].Name</td>
+                                                    <td>@Model.AllPermissions[i].Description</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div role="tabpanel" class="tab-pane" id="tab3">
+                                <div class="panel-body">
+                                    <form method="post" class="form-inline">
+                                        <div class="form-group">
+                                            <select asp-for="RoleSelected" class="form-control" asp-items="ViewBag.RoleSelected"></select>
+                                        </div>
+                                        <div class="form-group">
+                                            <select asp-for="ChoosenPermission" class="form-control" asp-items="ViewBag.ChoosenPermission"></select>
+                                        </div>
+                                        <button type="button" onclick="AddR2P(this)" class="btn btn-info">Add Permission</button>
+                                    </form>
+                                    <div class="panel"></div>
+                                    <form method="post">
+                                        <table id="RolePermissionTable" class="table table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Name</th>
+                                                    <th>Description</th>
+                                                    <th>Remove</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="PermissionList">
+                                                @for (int i = 0; i < Model.PermissionsInRole.Count; i++)
+                                                {
+                                                    <tr name="Row_Parent">
+                                                        <td scope="row">@(i + 1)</td>
+                                                        <td>@Model.PermissionsInRole[i].Name</td>
+                                                        <td>@Model.PermissionsInRole[i].Description</td>
+                                                        <td>
+                                                            <input type="hidden" name="seQ_ID" value="@Model.PermissionsInRole[i].SEQ_ID" />
+                                                            <button type="button" name="RemoveRole" onclick="RemovePerm(this)" class="btn btn-default btn-xs btn-danger">X</button>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="panel panel-@ThemeColour">
+
+            </div>
+        </div>
+    </div><!-- Row -->
+</div><!-- Main Wrapper -->
+
+@section Scripts{
+    <script type="text/javascript">
+
+        function showCreateRoleModal() {
+            $('.bs-example-modal-sm').appendTo("body").modal('show');
+        }
+
+        $(document).ready(function () {
+            //alert('started');
+            $("[name=RoleSelected]").change(function () {
+                var PermDDL = $("[name=ChoosenPermission]");
+                $('#PermissionList').empty();
+                //alert('Emptied');
+                var thisvalue = $(this).val();
+                $.get('?handler=RolePermissions&IdOfRole=' + thisvalue).done(function (response) {
+                    //alert(response[0].name);
+                    $.each(response, function (i, permission) {
+
+                        var item = `<tr><td scope="row">${i + 1}</td><td>${permission.name}</td><td>${permission.description}</td><td><input type="hidden" name="seQ_ID" value="${permission.seQ_ID}"/><button type="button" name="RemoveRole" onclick="RemovePerm(this)" class="btn btn-default btn-xs btn-danger">X</button></td>
+                        </tr>`;
+                        $('#PermissionList').append(item);
+                    });
+                });
+                $.get('?handler=RoleNEPermissions&IdOfRole=' + thisvalue).done(function (response) {
+                    //alert(response[0].name);
+                    PermDDL.empty(); //remove all child nodes
+                    $.each(response, function (i, permission) {
+                        var preb = '<option value=' + permission.seQ_ID + '>' + permission.name + '</option>';
+                        var newOption = $(preb);
+                        PermDDL.append(newOption);
+                        PermDDL.trigger("chosen:updated");
+                    });
+                });
+            });
+        });
+
+        function toggleRoleParentVisibility(me){
+            if(me.checked){
+                document.getElementById("roleParentDivContainer").removeAttribute("hidden");
+            }else{
+                document.getElementById("roleParentDivContainer").setAttribute("hidden", "hidden");
+            }
+        }
+
+        function AddR2P(thisone) {
+            var RoleSelected = $("[name=RoleSelected]").val();
+            var ChoosenPermission = $("[name=ChoosenPermission]").val();
+            var hiddenVerification = $(thisone).siblings("[name=__RequestVerificationToken]").attr("value");
+            //var ALength = $("#AddToModal").children('tbody').children('tr').length;
+
+            $.ajax({
+                type: "POST",
+                url: "?handler=AddPermissionToRole",
+                beforeSend: function (xhr) {
+                    xhr.setRequestHeader("XSRF-TOKEN", hiddenVerification);
+                },
+                data: JSON.stringify({
+                    PermissionId: ChoosenPermission,
+                    RoleId: RoleSelected
+                }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    alert(response.gg);
+                    if (response.gg == "success") {
+                        var item = `<tr name="Row_Parent"><td scope="row">i</td><td>${response.dd}</td><td>${response.ee}</td><td><input type="hidden" name="seQ_ID" value="${response.ff}"/><button type="button" name="RemoveRole" onclick="RemovePerm(this)" class="btn btn-default btn-xs btn-danger">X</button></td>
+                        </tr>`;
+                        $("#PermissionList").append(item);
+                    }
+                },
+                error: function (response) {
+                    alert(response + " error");
+                },
+                failure: function (response) {
+                    alert(response + " failed");
+                }
+            });
+        }
+
+        function RemovePerm(thisone) {
+            var id = $(thisone).siblings("[name=seQ_ID]").attr("value");
+            //alert(id);
+            var roleid = $("[name=RoleSelected]").val();
+            //alert(roleid);
+            var hiddenVerification = $('#RolePermissionTable').siblings("[name=__RequestVerificationToken]").attr("value");
+            //alert(hiddenVerification);
+            //var ALength = $("#AddToModal").children('tbody').children('tr').length;
+            //alert("Start Removing");
+            $.ajax({
+                type: "POST",
+                url: "?handler=RemovePermissionFromRole",
+                beforeSend: function (xhr) {
+                    xhr.setRequestHeader("XSRF-TOKEN", hiddenVerification);
+                },
+                data: JSON.stringify({
+                    PermissionId: id,
+                    RoleId: roleid
+                }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    alert(response.dd);
+                    if (response.dd == 'Success') {
+                        //alert($(thisone).val());
+                        $(thisone).parent().parent().remove();
+                    }
+                },
+                error: function (response) {
+                    alert(response + " error");
+                },
+                failure: function (response) {
+                    alert(response + " failed");
+                }
+            });
+        }
+    </script>
+}

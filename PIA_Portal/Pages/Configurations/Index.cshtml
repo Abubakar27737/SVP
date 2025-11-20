@@ -1,0 +1,199 @@
+﻿@page
+@model PIA_Portal.Pages.Configurations.IndexModel
+@{
+    ViewData["Title"] = "Index";
+    string ThemeColour = PrefferedTheme.GetPreferedTheme();
+}
+
+<div class="page-title">
+    <h3>Application Variables</h3>
+    <div class="page-breadcrumb">
+        <ol class="breadcrumb">
+            <li><a href="/Index">Home</a></li>
+            <li class="active">Configurations</li>
+        </ol>
+    </div>
+</div>
+<div class="col-md-12">
+    <div class="panel panel-@ThemeColour">
+        <div class="panel-body">
+            <div class="form-inline">
+                <h4>Application Variables</h4>
+            </div>
+            @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionModifyConfigurations")).Succeeded)
+            {
+                <div class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                <h4 class="modal-title" id="mySmallModalLabel">New User</h4>
+                            </div>
+                            <form id="updateAVForm" method="post" class="form-horizontal">
+                                <div class="panel panel-@ThemeColour">
+                                    <div class="panel-body">
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Name</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="ApplicationVariable.VariableName" readonly class="form-control m-b-sm" placeholder="Variable Name">
+                                                <input asp-for="ApplicationVariable.Id" type="hidden" />
+                                            </div>
+                                            <span asp-validation-for="ApplicationVariable.VariableName" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Value</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="ApplicationVariable.Value" class="form-control m-b-sm" placeholder="Variable value">
+                                                <label asp-for="ApplicationVariable.Category" class="form-control m-b-sm" placeholder="Variable value"></label>
+                                            </div>
+                                            <span asp-validation-for="ApplicationVariable.Value" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                                    <button type="button" id="UpdateProduct" class="btn btn-success" onclick="updateAppVariable()">Update App Variable</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<div id="main-wrapper">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-@ThemeColour">
+                <div class="panel-body">
+                    <div class="table-responsive">
+                        <table id="example" class="display table" style="width: 100%; cellspacing: 0;">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.ApplicationVariables[0].VariableName)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.ApplicationVariables[0].Value)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.ApplicationVariables[0].Category)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.ApplicationVariables[0].IsActive)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.ApplicationVariables[0].ModifiedDate)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.ApplicationVariables[0].ModifiedByUser.Name)
+                                    </th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tfoot>
+                                <tr>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.ApplicationVariables[0].VariableName)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.ApplicationVariables[0].Value)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.ApplicationVariables[0].Category)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.ApplicationVariables[0].IsActive)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.ApplicationVariables[0].ModifiedDate)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.ApplicationVariables[0].ModifiedByUser.Name)
+                                    </th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                            <tbody id="productsBody">
+                                @foreach (var item in Model.ApplicationVariables)
+                                {
+                                    <tr>
+                                        <td name="avName">
+                                            @Html.DisplayFor(modelItem => item.VariableName)
+                                        </td>
+                                        <td name="avVal">
+                                            @Html.DisplayFor(modelItem => item.Value)
+                                        </td>
+                                        <td name="avCat">
+                                            @Html.DisplayFor(modelItem => item.Value)
+                                        </td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.IsActive)
+                                        </td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.ModifiedDate)
+                                        </td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.ModifiedByUser.Name)
+                                        </td>
+                                        <td>
+                                            @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionModifyConfigurations")).Succeeded)
+                                            {
+                                                <a href="#" onclick="editAppVariable(this, @item.Id)">Edit</a>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!-- Row -->
+</div><!-- Main Wrapper -->
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial" />
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            $('.bs-example-modal-sm').appendTo("body");
+        });
+
+        function editAppVariable(me, avID) {
+            var pName = $(me).parent().siblings('[name=avName]').html().trim();
+            var pVal = $(me).parent().siblings('[name=avVal]').html().trim();
+            var pCat = $(me).parent().siblings('[name=avCat]').html().trim();
+            $('#ApplicationVariable_VariableName').val(pName);
+            $('#ApplicationVariable_Value').val(pVal);
+            $('#ApplicationVariable_Category').val(pCat);
+            $('#ApplicationVariable_Id').val(avID);
+            $('.bs-example-modal-sm').modal('show');
+        }
+
+        function updateAppVariable() {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/Configurations/Index");
+            xhr.onload = function (event) {
+                $('.bs-example-modal-sm').modal('hide');
+                alert("Success, server responded with: " + event.target.response); // raw response
+                var response = JSON.parse(event.target.response); console.log(response);
+                location.reload();
+            };
+            xhr.onerror = function (event) {
+                console.log(event.target.response);
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            xhr.onabort = function (event) {
+                console.log(event.target.response);
+                alert("Error -(aborted), server responded with: " + event.target.response); // raw response
+            };
+            // or onerror, onabort
+            var formData = new FormData(document.getElementById("updateAVForm"));
+            xhr.send(formData);
+        }
+    </script>
+}
+

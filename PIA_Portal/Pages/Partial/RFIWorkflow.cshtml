@@ -1,0 +1,288 @@
+﻿@page
+@model PIA_Portal.RFIWorkflowModel
+@using PIA_Model.Models
+@{
+    Layout = null;
+}
+
+
+<div class="col-lg-8">
+    <div class="ibox float-e-margins">
+        <div class="text-center float-e-margins p-md">
+            <input type="hidden" value="@Model.ShipmentId" id="thisShipmentId"/>
+            <h2>Task Timeline <span><a href="#" target="_self" class="btn btn-sm btn-primary" style="background-color:#1ab394; border-radius:3px" id="leftVersion">Change view</a></span></h2>
+        </div><br /><hr />
+        <div class="ibox-content" id="ibox-content">
+            <section id="cd-timeline" class="cd-container">
+                @if (Model.WorkflowCommunications != null)
+                {
+                    @foreach (var item in Model.WorkflowCommunications)
+                    {
+                        string groupIcon = "fa fa-bank";
+                        if ((Model.WorkflowCommunications.IndexOf(item) + 1) % 2 == 0)
+                        {
+                            groupIcon = "fa fa-map-marker";
+                        }
+                        <div class="cd-timeline-block">
+                            <div class="cd-timeline-img cd-danger">
+                                <i class="@groupIcon"></i>
+                            </div> <!-- cd-timeline-img -->
+                            
+                            <div class="cd-timeline-content">
+                                <h2>@item.Subject</h2>
+                                <p>@item.Message</p>
+                                <b style="font-size:small; float:right; margin-top:0px; padding-top:0px">@item.FromPIAUser.Name <span><i class="fa fa-long-arrow-right"></i></span> @item.ToPIAUser</b>
+                                <span class="cd-date">@item.CreatedDate</span>
+                            </div> <!-- cd-timeline-content -->
+                        </div> <!-- cd-timeline-block -->
+                    }
+                }
+            </section>
+        </div>
+    </div>
+</div>
+<div class="col-lg-4">
+    <div class="panel panel-info">
+        <div class="panel-heading">Task Status</div>
+        <div class="panel-body">
+            <dl class="dl-horizontal">
+                <dt>Status :</dt>
+                <dd>@Model.RFIDetails.TaskStatus</dd>
+                <dt>Current Owner :</dt>
+                @if (@Model.RFIDetails.AssignedPIAUser != null)
+                {
+                    <dd>@Model.RFIDetails.AssignedPIAUser.Name</dd>
+                }
+                else
+                {
+                    <dd>No Owner</dd>
+                }
+                <dt>Assigned By :</dt>
+                @if (@Model.RFIDetails.AssignedPIAUser != null)
+                {
+                    <dd>@Model.RFIDetails.AssignedByPIAUser.Name</dd>
+                }
+                else
+                {
+                    <dd></dd>
+                }
+                <dt>Current Level :</dt>
+                @if (@Model.RFIDetails.AssignedPIAUser != null)
+                {
+                    <dd>@Model.AssignedUserWorkflowRole</dd>
+                }
+                else
+                {
+                    <dd>@Model.RFIDetails.TaskStatus</dd>
+                }
+            </dl>
+        </div>
+    </div>
+    @{var disabledStatus = (Model.RFIDetails.TaskStatus != nameof(WorkflowStatus.APPROVED)
+        && Model.RFIDetails.TaskStatus != nameof(WorkflowStatus.REJECTED)
+        && Model.RFIDetails.TaskStatus != nameof(WorkflowStatus.AWAITING_NESSLEVY_PAYMENT))? "" : "disabled";
+    }
+    <div class="panel panel-primary">
+        <div class="panel-heading">
+            Task Action
+        </div>
+        <div class="panel-body">
+            <!--if logged in user is the current owner of the task-->
+            @if (@Model.IsOwner && (await AuthorizationService.AuthorizeAsync(User, "PermissionEscalate&De-escalateTask")).Succeeded)
+            {
+                <div>
+                    <form name="processForm">
+                        <div class="form-group">
+                            <label class="control-label">Task Status</label>
+                            <input asp-for="RFIDetails.TaskStatus" class="form-control" readonly />
+                        </div>
+                        <div class="form-group">
+                            <label class="control-label">Action</label>
+                            @if (!Model.IsDocumentationManager)
+                            {
+                                <select class="form-control" onchange="fetchCorrespondingUsers(this)" required @disabledStatus>
+                                    <option></option>
+                                    @if (@Model.HasParentRole)
+                                    {
+                                        <option value="ESCALATION">Escalate</option>
+                                    }
+                                    <option value="DEESCALATION">De-Escalate</option>
+                                </select>
+                            }
+                            else
+                            {
+                                <select class="form-control" onchange="fetchCorrespondingUsersForDM(this)" required @disabledStatus>
+                                    <option></option>
+                                    <option value="DEESCALATION">De-Escalate</option>
+                                </select>
+                            }
+                        </div>
+
+                        <div class="form-group">
+                            <label class="control-label">Assign To</label>
+                            <select id="workflowEscalationUsers" class="form-control" required @disabledStatus>
+                                <option></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="control-label">Message Subject</label>
+                            <input id="workflowSubject" class="form-control" required @disabledStatus />
+                        </div>
+
+                        <div class="form-group">
+                            <label class="control-label">Message</label>
+                            <textarea id="workflowMessage" class="form-control" required @disabledStatus></textarea>
+                        </div>
+                        @*@if ((await AuthorizationService.AuthorizeAsync(User, "PermissionRejectTaskWorkflow")).Succeeded && !Model.IsOilBasedPIA)
+                        {
+                            <button class="btn btn-danger" onclick="rejectTaskAction()" type="button" disabledStatus>Reject</button>
+                        }*@
+                        @if (Model.IsInspectionAgent)
+                        {
+                            <button class="btn btn-primary" onclick="submitTaskAction('inspection_agent')" type="button" @disabledStatus>Submit Action</button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-primary" onclick="submitTaskAction('')" type="button" @disabledStatus>Submit Action</button>
+                        }
+                    </form>
+                </div>
+            }
+            else
+            {
+                <div>
+                    <p>YOU ARE NOT THE CURRENT OWNER OF THIS CASE</p>
+                </div>
+            }
+        </div>
+    </div>
+    <!--if logged in user is the current owner of the task and also the highest group in the escalation hierachy and task is still open-->
+    <div class="panel panel-danger">
+        <div class="panel-heading">
+            Return Form to Exporter
+        </div>
+        <div class="panel-body">
+            <div>
+                @if (Model.IsOwner || Model.CanRequestForInvoiceFromExporter)
+                {
+                    @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionReturnNXPFormToExporter")).Succeeded)
+                    {
+                        <form name="returnNXPFormToExporterForm">
+                            <div class="form-group">
+                                <label class="control-label">Select reason for returning form to exporter on TRMS</label><br/>
+                                <select id="rejectionReason" class="form-control" asp-items="ViewBag.RejectionReasons" required ></select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="control-label">Note to Exporter: </label>
+                                <textarea id="noteToExporter" class="form-control" required @disabledStatus></textarea>
+                            </div>
+
+                            <button class="btn btn-danger" onclick="returnNXPFormToExporterAction()" type="button" @disabledStatus> Return NXP Form To Exporter</button>
+                        </form>
+                    }
+                }
+                else
+                {
+                    <div>
+                        <p>YOU ARE NOT THE CURRENT OWNER OF THIS CASE</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="panel panel-danger">
+        @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionSendToDocumentation")).Succeeded)
+        {
+            <div class="panel-heading">
+                Send to Documentation Pool
+            </div>
+        }
+        else
+        {
+            <div class="panel-heading">
+                CLOSE TASK
+            </div>
+        }
+        <div class="panel-body">
+            <div>
+                @if (Model.IsOwner)
+                {
+                    @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionCloseTaskWorkflow")).Succeeded)
+                    {
+                        if (Model.RFIDetails.TaskStatus == nameof(WorkflowStatus.EXPORTER))
+                        {
+                            <div class="form-group">
+                                <h2>You are not allowed to REJECT OR APPROVE a form that is not at the PIA_REVIEWER stage on TRMS!</h2>
+                            </div>
+                        }
+                        else
+                        {
+                            <form name="cForm">
+                                <div class="form-group">
+                                    <label class="control-label">Status</label>
+                                    <select id="closeTaskOption" class="form-control" required @disabledStatus>
+                                        <option value="APPROVED">APPROVE</option>
+                                        @if (!Model.IsOilBasedPIA)
+                                        {
+                                            <option value="REJECTED">REJECT</option>
+                                        }
+                                    </select>
+                                </div>
+                                @if (!Model.IsOilBasedPIA)
+                                {
+                                    <div class="form-group">
+                                        <label class="control-label">Select reason for rejection on TRMS</label>
+                                        <select id="rejectionReason1" class="form-control" asp-items="ViewBag.RejectionReasons" required >
+                                            <option>Choose if you are rejecting</option>
+                                        </select>
+                                    </div>
+                                }
+                                <div class="form-group">
+                                    <label class="control-label">Remarks</label>
+                                    <textarea id="closeTaskRemarks" class="form-control" required @disabledStatus></textarea>
+                                </div>
+                                @if (!Model.IsOilBasedPIA)
+                                {
+                                    <button class="btn btn-danger" type="button" onclick="closeTaskflow()" @disabledStatus>Submit Action</button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-danger" type="button" onclick="closeTaskflowOil()" @disabledStatus>Submit Action</button>
+                                }
+                            </form>
+                        }
+                    }
+                    @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionSendToDocumentation")).Succeeded)
+                    {
+                        <form name="dForm">
+                            <div class="form-group">
+                                <label class="control-label">Assign To Documentation Team Pool</label>
+                                @*<select id="workflowDocumentationUsers" class="form-control" asp-items="ViewBag.DocumentationTeamUsers" required ></select>*@
+                            </div>
+
+                            <div class="form-group">
+                                <label class="control-label">Remarks</label>
+                                <textarea id="msgToDocTeam" class="form-control" required></textarea>
+                            </div>
+
+                            <button class="btn btn-danger" onclick="submitTaskAction('SendToDocumentation')" type="button"> Send To Documentation Team</button>
+                        </form>
+                    }
+                }
+                else
+                {
+                    <div>
+                        <p>YOU ARE NOT THE CURRENT OWNER OF THIS CASE</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    @if (!Model.IsOilBasedPIA && (await AuthorizationService.AuthorizeAsync(User, "PermissionCloseTaskWorkflow")).Succeeded)
+    {
+        <button class="btn btn-success" type="button" style="border-radius:3px; width:100%" onclick="updateTRMSStatus()">Update TRMS Status</button>
+    }
+</div>
+

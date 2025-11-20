@@ -1,0 +1,96 @@
+﻿@page
+@model PIA_Portal.Pages.Configurations.CargoTypeDetailsModel
+@{
+    ViewData["Title"] = "Quality Grade Details";
+    string ThemeColour = PrefferedTheme.GetPreferedTheme();
+}
+
+<div class="page-title">
+    <h3>System Data</h3>
+    <div class="page-breadcrumb">
+        <ol class="breadcrumb">
+            <li><a href="/Index">Home</a></li>
+            <li><a href="#">Configurations</a></li>
+            <li class="active">Cargo Type Details</li>
+        </ol>
+    </div>
+</div>
+<hr />
+<div id="main-wrapper">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-@ThemeColour">
+                <div class="panel-body">
+                    <div class="table-agile-info">
+                        <div class="panel panel-default" style="overflow-x:auto">
+                            @if (@Model.DeletePage && (await AuthorizationService.AuthorizeAsync(User, "PermissionDeactivateCargoType")).Succeeded)
+                            {<h3>Are you sure you want to deactivate this?</h3>}
+                            <div>
+                                <h4>Product</h4>
+                                <hr />
+                                <dl class="dl-horizontal">
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.CargoType.Name)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.CargoType.Name)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.CargoType.HsCode)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.CargoType.HsCode)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.CargoType.Description)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.CargoType.Description)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.CargoType.PIAType)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.CargoType.PIAType)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.CargoType.CreatedDate)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.CargoType.CreatedDate)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.CargoType.CreatedBy)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.CargoType.CreatedByUser.Name)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.CargoType.ModifiedDate)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.CargoType.ModifiedDate)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.CargoType.ModifiedBy)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.CargoType.ModifiedByUser.Name)
+                                    </dd>
+                                </dl>
+                                @if (@Model.DeletePage && (await AuthorizationService.AuthorizeAsync(User, "PermissionDeactivateQualityGrade")).Succeeded)
+                                {
+                                    <form method="post">
+                                        <input type="hidden" asp-for="CargoType.Id" />
+                                        <input type="submit" value="Deactivate" class="btn btn-default" /> |
+                                        <a asp-page="./SystemData">Back to List</a>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div><!-- Row -->

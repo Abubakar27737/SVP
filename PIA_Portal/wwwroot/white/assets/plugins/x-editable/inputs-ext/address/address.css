@@ -1,0 +1,10 @@
+.editable-address {
+    display: block;
+    margin-bottom: 5px;  
+    margin-left: 5px;  
+}
+
+.editable-address span {
+    width: 90px;  
+    display: inline-block;
+}

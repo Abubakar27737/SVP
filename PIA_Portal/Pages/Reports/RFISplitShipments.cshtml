@@ -1,0 +1,206 @@
+﻿@page
+@model PIA_Portal.Pages.Reports.RFISplitShipmentsModel
+@{
+    ViewData["Title"] = "Split Shipments";
+    string ThemeColour = PrefferedTheme.GetPreferedTheme();
+}
+
+<div id="main-wrapper">
+    <div class="wrapper wrapper-content animated fadeInRight">
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="tabs-container">
+                    <ul class="nav nav-tabs">
+                        <li class="active"><a id="splitShipmentTab" data-toggle="tab" href="#tab-1" target="_self"> Split Shipments</a></li>
+                    </ul>
+                    <div class="tab-content">
+                        <div id="tab-1" class="tab-pane active">
+
+                            <div>
+                                @foreach (var item in Model.GroupedShipments)
+                                {
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="panel panel-@ThemeColour">
+                                                <div class="panel-heading clearfix">
+                                                    <h4 class="panel-title">Shipments</h4>
+                                                </div>
+                                                <div class="panel-body">
+                                                    <div class="table-responsive">
+                                                        <table id="shipmentTable" class="table table-bordered">
+                                                            <thead>
+                                                                @if (Model.RFIDetails != null && Model.RFIDetails.Shipments != null && item.Count() > 0)
+                                                                {
+                                                                    <tr>
+                                                                        <td colspan="5">Bill of Lading Date ==> @item.ElementAt(0).ExpectedShippingDate</td>
+                                                                        <td colspan="5">Vessel Name ==> @item.ElementAt(0).VesselName</td>
+                                                                        <td colspan="5">Destination Port ==> @item.ElementAt(0).DestinationPort</td>
+                                                                    </tr>
+                                                                }
+                                                                <tr>
+                                                                    <th>#</th>
+                                                                    <th>Discharge Port</th>
+                                                                    <th>Total FOB</th>
+                                                                    <th>Bill of Lading Date</th>
+                                                                    <th>Total Quantity</th>
+                                                                    <th>Gross Weight</th>
+                                                                    <th>Net Weight</th>
+                                                                    <th>Vessel Name</th>
+                                                                    <th>Destination Port</th>
+                                                                    <th>Cargo Name</th>
+                                                                    <th>Cargo Description</th>
+                                                                    <th>Cargo UnitPrice</th>
+                                                                    <th>Cargo Quantity</th>
+                                                                    <th>Cargo Quality</th>
+                                                                    <th>Cargo Gross Weight</th>
+                                                                    <th>Cargo Net Weight</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody id="allShipments_tbody">
+                                                                @if (Model.RFIDetails != null && Model.RFIDetails.Shipments != null && item.Count() > 0)
+                                                                {
+                                                                    @*<tr>
+                                                <td colspan="14">Expected Shipment Date ==> @item.Key.Value</td>
+                                            </tr>*@
+                                                                    @for (int i = 0; i < item.Count(); i++)
+                                                                    {
+                                                                        <tr name="shipment">
+                                                                            @{int cargoCount = item.ElementAt(i).Cargos.Count;}
+                                                                            <input type="hidden" name="shipmentId" value="@item.ElementAt(i).Id" />
+                                                                            <th scope="row" rowspan="@cargoCount">@(i + 1)</th>
+                                                                            <td rowspan="@cargoCount">@item.ElementAt(i).DischargePoint</td>
+                                                                            <td rowspan="@cargoCount">@item.ElementAt(i).ToTalFOB</td>
+                                                                            <td rowspan="@cargoCount">@item.ElementAt(i).ExpectedShippingDate</td>
+                                                                            <td rowspan="@cargoCount">@item.ElementAt(i).TotalQuantity</td>
+                                                                            <td rowspan="@cargoCount">@item.ElementAt(i).GrossWeight</td>
+                                                                            <td rowspan="@cargoCount">@item.ElementAt(i).NetWeight</td>
+                                                                            <td rowspan="@cargoCount">@item.ElementAt(i).VesselName</td>
+                                                                            <td rowspan="@cargoCount">@item.ElementAt(i).DestinationPort</td>
+                                                                            <td>@item.ElementAt(i).Cargos.ElementAt(0).Name</td>
+                                                                            <td>@item.ElementAt(i).Cargos.ElementAt(0).Description</td>
+                                                                            <td>@item.ElementAt(i).Cargos.ElementAt(0).UnitPrice</td>
+                                                                            <td>@item.ElementAt(i).Cargos.ElementAt(0).Quantity</td>
+                                                                            <td>@item.ElementAt(i).Cargos.ElementAt(0).Quality</td>
+                                                                            <td>@item.ElementAt(i).Cargos.ElementAt(0).GrossWeight @item.ElementAt(i).Cargos.ElementAt(0).MeasurementUnit</td>
+                                                                            <td>@item.ElementAt(i).Cargos.ElementAt(0).NetWeight @item.ElementAt(i).Cargos.ElementAt(0).MeasurementUnit</td>
+                                                                        </tr>
+                                                                        if (item.ElementAt(i).Cargos.Count > 1)
+                                                                        {
+                                                                            @for (int a = 1; a < item.ElementAt(i).Cargos.Count; a++)
+                                                                            {
+                                                                                <tr name="shipment">
+                                                                                    <td>@item.ElementAt(i).Cargos.ElementAt(a).Name</td>
+                                                                                    <td>@item.ElementAt(i).Cargos.ElementAt(a).Description</td>
+                                                                                    <td>@item.ElementAt(i).Cargos.ElementAt(a).UnitPrice</td>
+                                                                                    <td>@item.ElementAt(i).Cargos.ElementAt(a).Quantity</td>
+                                                                                    <td>@item.ElementAt(i).Cargos.ElementAt(a).Quality</td>
+                                                                                    <td>@item.ElementAt(i).Cargos.ElementAt(a).GrossWeight @item.ElementAt(i).Cargos.ElementAt(a).MeasurementUnit</td>
+                                                                                    <td>@item.ElementAt(i).Cargos.ElementAt(a).NetWeight @item.ElementAt(i).Cargos.ElementAt(a).MeasurementUnit</td>
+                                                                                </tr>
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                @*@foreach (var item in Model.GroupedShipments)
+        {
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="panel panel-@ThemeColour">
+                        <div class="panel-heading clearfix">
+                            <h4 class="panel-title">
+                                Shipments
+                            </h4>
+                        </div>
+                        <div class="panel-body">
+                            <a class="btn btn-success" style="width:40px" href="/CCI?id=@Model.RFIDetails.Id&eDate=@item.FirstOrDefault().ExpectedShippingDate">Generate CCI</a>
+                            <div class="table-responsive">
+                                <table id="shipmentTable" class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Discharge Point</th>
+                                            <th>Total FOB</th>
+                                            <th>Bill of Lading Date</th>
+                                            <th>Total Quantity</th>
+                                            <th>Gross Weight</th>
+                                            <th>Net Weight</th>
+                                            <th>Vessel Name</th>
+                                            <th>Destination Port</th>
+                                            <th>Cargo Name</th>
+                                            <th>Cargo Description</th>
+                                            <th>Cargo UnitPrice</th>
+                                            <th>Cargo Quantity</th>
+                                            <th>Cargo Quality</th>
+                                            <th>Cargo Gross Weight</th>
+                                            <th>Cargo Net Weight</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="allShipments_tbody">
+                                        @if (Model.RFIDetails != null && Model.RFIDetails.Shipments != null && item.Count() > 0)
+                                        {
+                                            <tr>
+                                                <td colspan="14">Expected Shipment Date ==> @item.Key.Value</td>
+                                            </tr>
+                                            @for (int i = 0; i < item.Count(); i++)
+                                            {
+                                                <tr name="shipment">
+                                                    @{int cargoCount = item.ElementAt(i).Cargos.Count;}
+                                                    <input type="hidden" name="shipmentId" value="@item.ElementAt(i).Id" />
+                                                    <th scope="row" rowspan="@cargoCount">@(i + 1)</th>
+                                                    <td rowspan="@cargoCount">@item.ElementAt(i).DischargePoint</td>
+                                                    <td rowspan="@cargoCount">@item.ElementAt(i).ToTalFOB</td>
+                                                    <td rowspan="@cargoCount">@item.ElementAt(i).ExpectedShippingDate</td>
+                                                    <td rowspan="@cargoCount">@item.ElementAt(i).TotalQuantity</td>
+                                                    <td rowspan="@cargoCount">@item.ElementAt(i).GrossWeight</td>
+                                                    <td rowspan="@cargoCount">@item.ElementAt(i).NetWeight</td>
+                                                    <td>@item.ElementAt(i).Cargos.ElementAt(0).Name</td>
+                                                    <td>@item.ElementAt(i).Cargos.ElementAt(0).Description</td>
+                                                    <td>@item.ElementAt(i).Cargos.ElementAt(0).UnitPrice</td>
+                                                    <td>@item.ElementAt(i).Cargos.ElementAt(0).Quantity</td>
+                                                    <td>@item.ElementAt(i).Cargos.ElementAt(0).Quality</td>
+                                                    <td>@item.ElementAt(i).Cargos.ElementAt(0).GrossWeight @item.ElementAt(i).Cargos.ElementAt(0).MeasurementUnit</td>
+                                                    <td>@item.ElementAt(i).Cargos.ElementAt(0).NetWeight @item.ElementAt(i).Cargos.ElementAt(0).MeasurementUnit</td>
+
+                                                </tr>
+                                                if (item.ElementAt(i).Cargos.Count > 1)
+                                                {
+                                                    @for (int a = 1; a < item.ElementAt(i).Cargos.Count; a++)
+                                                    {
+                                                        <tr name="shipment">
+                                                            <td>@item.ElementAt(i).Cargos.ElementAt(a).Name</td>
+                                                            <td>@item.ElementAt(i).Cargos.ElementAt(a).Description</td>
+                                                            <td>@item.ElementAt(i).Cargos.ElementAt(a).UnitPrice</td>
+                                                            <td>@item.ElementAt(i).Cargos.ElementAt(a).Quantity</td>
+                                                            <td>@item.ElementAt(i).Cargos.ElementAt(a).Quality</td>
+                                                            <td>@item.ElementAt(i).Cargos.ElementAt(a).GrossWeight @item.ElementAt(i).Cargos.ElementAt(a).MeasurementUnit</td>
+                                                            <td>@item.ElementAt(i).Cargos.ElementAt(a).NetWeight @item.ElementAt(i).Cargos.ElementAt(a).MeasurementUnit</td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }*@
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

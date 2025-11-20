@@ -1,0 +1,84 @@
+﻿@page
+@model PIA_Portal.Pages.Configurations.CountryDetailsModel
+@{
+    ViewData["Title"] = "Country Details";
+    string ThemeColour = PrefferedTheme.GetPreferedTheme();
+}
+
+<div class="page-title">
+    <h3>System Data</h3>
+    <div class="page-breadcrumb">
+        <ol class="breadcrumb">
+            <li><a href="/Index">Home</a></li>
+            <li><a href="#">Configurations</a></li>
+            <li class="active">Country Details</li>
+        </ol>
+    </div>
+</div>
+<hr />
+<div id="main-wrapper">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-@ThemeColour">
+                <div class="panel-body">
+                    <div class="table-agile-info">
+                        <div class="panel panel-default" style="overflow-x:auto">
+                            @if (@Model.DeletePage && (await AuthorizationService.AuthorizeAsync(User, "PermissionDeactivateCountry")).Succeeded)
+                            {<h3>Are you sure you want to deactivate this?</h3>}
+                            <div>
+                                <h4>Product</h4>
+                                <hr />
+                                <dl class="dl-horizontal">
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.Country.Name)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.Country.Name)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.Country.Type)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.Country.Type)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.Country.CreatedDate)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.Country.CreatedDate)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.Country.CreatedBy)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.Country.CreatedByUser.Name)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.Country.ModifiedDate)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.Country.ModifiedDate)
+                                    </dd>
+                                    <dt>
+                                        @Html.DisplayNameFor(model => model.Country.ModifiedBy)
+                                    </dt>
+                                    <dd>
+                                        @Html.DisplayFor(model => model.Country.ModifiedByUser.Name)
+                                    </dd>
+                                </dl>
+                                @if (@Model.DeletePage && (await AuthorizationService.AuthorizeAsync(User, "PermissionDeactivateQualityGrade")).Succeeded)
+                                {
+                                    <form method="post">
+                                        <input type="hidden" asp-for="Country.ID" />
+                                        <input type="submit" value="Deactivate" class="btn btn-default" /> |
+                                        <a asp-page="./SystemData">Back to List</a>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div><!-- Row -->

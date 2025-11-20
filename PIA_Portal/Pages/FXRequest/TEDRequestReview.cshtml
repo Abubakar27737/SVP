@@ -1,0 +1,149 @@
+﻿@page
+@model PIA_Portal.Pages.FXRequest.TEDRequestReviewModel
+@{
+    Layout = null;
+}
+
+
+<div id="main-wrapper">
+    <div class="wrapper wrapper-content animated fadeInRight">
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="panel-heading clearfix">
+                    <h4 class="panel-title">FX Request Form Details</h4>
+                </div>
+                <form id="fxRequestTedReviewerForm" method="post" class="form-horizontal">
+                    <input type="hidden" asp-for="FxRequest.Id" />
+                    <div class="ibox float-e-margins">
+                        <div class="ibox-title">
+                            <hr style="border:none; height:2px; background-color: #d3cccc" /><h5>SECTION 1: FX Requester Form</h5><hr />
+                        </div>
+                        <div class="ibox-content">
+                            <div class="row">
+                                <div class="col-lg-6 col-md-12">
+                                    <dl class="dl-horizontal">
+                                        <dt>Form M Number #:</dt>
+                                        <dd><input asp-for="FxRequest.FormMNumber" style="border-radius:3px;border-width:1.2px;min-width:300px" type="text" readonly /> </dd>
+                                        <dt style="padding-top: 5px">TIN:</dt>
+                                        <dd style="padding-top: 5px"><input asp-for="FxRequest.TIN" style="border-radius:3px;border-width:1.2px;min-width:300px" type="text" readonly /> </dd>
+                                        <dt style="padding-top: 5px">Name of Requestor:</dt>
+                                        <dd style="padding-top: 5px"><input asp-for="FxRequest.NameOfRequestor" style="border-radius:3px;border-width:1.2px;min-width:300px" type="text" readonly /> </dd>
+                                    </dl>
+                                </div>
+                                <div class="col-lg-6 col-md-12" id="cluster_info">
+                                    <dl class="dl-horizontal">
+                                        <dt>Amount:</dt>
+                                        <dd> <input asp-for="FxRequest.Amount" style="border-radius:3px;border-width:1.2px;min-width:300px" type="text" readonly /> </dd>
+                                        <dt style="padding-top: 5px">Reason for Request:</dt>
+                                        <dd style="padding-top: 5px"> <input asp-for="FxRequest.ReasonForRequest" style="border-radius:3px;border-width:1.2px;min-width:300px" type="text" readonly /> </dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ibox float-e-margins">
+                        <div class="ibox-title">
+                            <hr style="border:none; height:2px; background-color: #d3cccc" /><h5>SECTION 2: Supporting Docments</h5><hr />
+                        </div>
+                        <div class="ibox-content">
+                            <div class="row">
+                                <div class="col-lg-12">
+                                    <div>
+                                        <div class="form-horizontal">
+                                            @foreach (var attachment in Model.FxRequest.FxAttachments)
+                                            {
+                                                string attachmentApprovalStatus = attachment.IsApproved == true ? "APPROVED" : "REJECTED";
+                                                if (attachment.IsApproved == null) attachmentApprovalStatus = "NOT APPRAISED";
+                                                <div class="form-group">
+                                                    <label class="col-sm-3 control-label" style="padding-top:0px">
+                                                        @if (string.IsNullOrWhiteSpace(attachment.FileLocation))
+                                                        {
+                                                            <span style="padding-right:20px" class="btn btn-default">@attachment.FxAttachmentTypeName</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <a href="/FXRequest/RequestForm?handler=DownloadAttachment&id=@attachment.Id" style="padding-right:20px" class="btn btn-success btn-addon m-b-sm">
+                                                                <i class="fa fa-download"></i>@attachment.FxAttachmentTypeName
+                                                            </a>
+                                                        }
+                                                    </label>
+                                                    <div class="col-sm-9">
+                                                        <div class="input-group m-b-sm">
+                                                            @if (Model.IsOwner)
+                                                            {
+                                                                @*<button type="button" onclick="approveAttachment(@attachment.Id)" class="btn btn-success m-b-xs"><i class="fa fa-check"></i></button>
+                                                        <button type="button" onclick="rejectAttachment(@attachment.Id)" class="btn btn-danger m-b-xs"><i class="fa fa-close"></i></button>*@
+                                                                <span class="input-group-btn">
+                                                                    @{
+                                                                        string attchid = @attachment.FxAttachmentTypeName + "_id";
+                                                                        string attchrejected = @attachment.FxAttachmentTypeName + "_rejected";
+                                                                        string attchreason = @attachment.FxAttachmentTypeName + "_reason";
+                                                                        attchid = attchid.Replace(' ', '_');
+                                                                        attchrejected = attchrejected.Replace(' ', '_');
+                                                                        attchreason = attchreason.Replace(' ', '_');
+                                                                    }
+                                                                    <button class="btn btn-default" type="button" onclick="setRejectedAppearance(this)">Reject</button>
+                                                                    <input id="@attchid" name="@attchid" value="@attachment.Id" hidden />
+                                                                    <input id="@attchrejected"name="@attchrejected" value="false" class="rejectedAttachment" hidden />
+                                                                </span>
+                                                                <input type="text" name="@attchreason" class="form-control rejectionReason" readonly>
+                                                            }
+                                                            else
+                                                            {
+                                                                @*<button type="button" class="btn btn-info btn-addon m-b-xs" disabled><i class="fa fa-arrow-right"></i>@attachmentApprovalStatus</button>*@
+                                                                <span class="input-group-btn">
+                                                                    <button class="btn btn-default" type="button" disabled>@attachmentApprovalStatus</button>
+                                                                </span>
+                                                                <input type="text" class="form-control" readonly value="@attachment.Reason" >
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                            @if (Model.IsOwner)
+                                            {
+                                                <div class="form-group">
+                                                    <label class="col-sm-3 control-label">
+                                                        Message to Approver
+                                                    </label>
+                                                    <div class="col-sm-9">
+                                                        <select class="form-control m-b-sm" id="TED_APPROVER" name="TED_APPROVER" required>
+                                                            <option>--Select Approver--</option>
+                                                            @foreach (var item in Model.TED_Approvers)
+                                                            {
+                                                                <option value="@item.Id">@item.Name</option>
+                                                            }
+                                                        </select>
+                                                        <textarea style="width:100%" class="input-large form-control" id="Reviewer2ApproverMessage" name="Reviewer2ApproverMessage" rows="4" placeholder="Enter a message ..." required></textarea>                                                        
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div style="float:right">
+                        @if (Model.IsOwner)
+                        {
+                            <button type="button" onclick="approveFxRequestForm(@Model.FxRequest.Id)" class="btn btn-success btn-addon m-b-sm"><i class="fa fa-check"></i> Verify FX Request Form</button>
+                            <button type="button" onclick="rejectFxRequestForm(@Model.FxRequest.Id)" class="btn btn-danger btn-addon m-b-sm"><i class="fa fa-close"></i> Reject FX Request Form</button>
+                        }
+                        else
+                        {
+                            string formApprovalStatus = Model.FxRequest.IsFormInputDetailsApproved == true ? "APPROVED" : "REJECTED";
+                            if (Model.FxRequest.IsFormInputDetailsApproved == null) formApprovalStatus = "NOT APPRAISED";
+
+                            <button type="button" class="btn btn-info btn-addon m-b-xs" disabled><i class="fa fa-arrow-right"></i>@formApprovalStatus</button>
+                        }
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

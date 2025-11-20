@@ -1,0 +1,159 @@
+﻿@page
+@model PIA_Portal.Pages.NXP.PendingModel
+@{
+    ViewBag.Title = "Pending NXPs";
+}
+
+<div id="main-wrapper">
+    <div class="wrapper wrapper-content animated fadeInRight">       
+        <div class="row">
+            @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+            {
+                <div class="col-lg-12" style="background-color:red;color:white">
+                    <p>
+                        Error Message: @Model.ErrorMessage
+                    </p>
+
+                </div>
+
+
+            }
+          
+            <div class="col-lg-12">
+                <div class="tabs-container">
+                    <ul class="nav nav-tabs">
+                        <li class="active"><a data-toggle="tab" href="#tab-1" target="_self"> Pending NXP List</a></li>
+                        @*<li class=""><a data-toggle="tab" href="#tab-2" target="_self"> Pending NXP List</a></li>*@
+                    </ul>
+                    <div class="tab-content">
+                        <div id="tab-1" class="tab-pane active">
+                            <div class="panel-heading clearfix">
+                                <h4 class="panel-title">View Pending NXP List</h4>
+                            </div>
+                            @if (Model.TRMSSummaryPendingNXPFormsResponse == null)
+                            {
+                                <h2>TRMS service not responding, unable to pull pending task!</h2>
+                            }
+                            else{
+                                <div class="panel-body">
+                                    <div class="col-md-12">
+                                        <div class="panel panel-white">
+                                            <div class="panel-heading clearfix">
+                                                @{
+                                                    int totalItemsCount = Model.TRMSSummaryPendingNXPFormsResponse?.responseResult?.totalElements ?? 0;
+                                                }
+                                                <form method="post">
+                                                    <div style="display: flex; align-items: center;">
+                                                        <h4 class="panel-title" style="display: inline-block; vertical-align: middle; float: left; width:100%">
+                                                            Pending NXPs on TRMS - <text>@totalItemsCount items in total.</text>
+                                                        </h4>
+                                                        <div style="display: inline-block; vertical-align: middle; float: right; text-align:right; width:100%">
+                                                            <input asp-for="Search" style="height:35px; width:250px; border-radius:3px; border-top:1px; margin-right:10px"
+                                                               placeholder="Search NXP Form Number" />
+                                                            <button type="submit" style="height:35px; border-radius:3px" class="btn btn-info">
+                                                                Search
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                            <div class="panel-body">
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>#</th>
+                                                                <th>Application Number</th>
+                                                                <th>Form Number</th>
+                                                                <th>Applicant Name</th>
+                                                                <th>Status</th>
+                                                                <th>Current Stage Date</th>
+                                                                <th>Created At</th>
+                                                                <th>Exchange Rate</th>
+                                                                <th>ApplicantCurrency</th>
+                                                                <th>Designated Bank Name</th>
+                                                                <th>Processing Bank Name</th>
+                                                                <th>Initial Shipment Total Quantity</th>
+                                                                <th>Initial Shipment Total DollarFoB</th>
+                                                                <th>Initial Shipment Ness Levy Payable</th>
+                                                                <th>Actions</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @{
+                                                                int totalPages = Model.TRMSSummaryPendingNXPFormsResponse?.responseResult?.totalPages ?? 0;
+                                                                int lastPageNumber = totalPages != 0 ? totalPages - 1 : 0;
+                                                                int pageNumber = Model.TRMSSummaryPendingNXPFormsResponse?.responseResult?.pageable?.pageNumber ?? 0;
+                                                                int leftPageNumber = pageNumber == 0 ? 0 : pageNumber - 1;
+                                                                int rightPageNumber = pageNumber == lastPageNumber ? 0 : pageNumber + 1;
+                                                                int i = pageNumber * 50;
+                                                                string rightDisable, leftDisable;
+                                                                leftDisable = leftPageNumber == 0 ? "disabled" : "";
+                                                                rightDisable = rightPageNumber == 0 ? "disabled" : "";
+                                                            }
+                                                            @if (Model.TRMSSummaryPendingNXPFormsResponse?.responseResult?.content != null)
+                                                            {
+                                                                foreach (var rowItem in Model.TRMSSummaryPendingNXPFormsResponse?.responseResult?.content)
+                                                                {
+                                                                    i++;
+                                                                    <tr>
+                                                                        <th scope="row">@i</th>
+                                                                        <td>@rowItem.applicationNumber</td>
+                                                                        <td>@rowItem.formNumber</td>
+                                                                        <td>@rowItem.applicantName</td>
+                                                                        <td>@rowItem.statusCode</td>
+                                                                        <td>@rowItem.currentStageDate</td>
+                                                                        <td>@rowItem.createdAt</td>
+                                                                        <td>@rowItem.exchangeRate</td>
+                                                                        <td>@rowItem.exchangeRateApplicantCurrency</td>
+                                                                        <td>@rowItem.designatedBankName</td>
+                                                                        <td>@rowItem.processingBankName</td>
+                                                                        <td>@rowItem.initialShipmentTotalQuantity</td>
+                                                                        <td>@rowItem.initialShipmentTotalDollarFoB</td>
+                                                                        <td>@rowItem.initialShipmentNessLevyPayable</td>
+                                                                        <td>
+                                                                            <div style="width:100%; text-align: center;">
+                                                                                <a class="btn btn-info" asp-page="/NXP/NXPFormDetails" asp-route-applicationNumber="@rowItem.applicationNumber">
+                                                                                    <i class="fa fa-list-ul"> View Details</i>
+                                                                                </a>
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr>
+                                                                }
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                    <div class="clearfix"></div>
+                                                    <div class="btn-group" style="float:left">
+                                                        <a class="btn btn-default @leftDisable" asp-page="/NXP/Pending" asp-route-pageNo="@leftPageNumber" >
+                                                            <i class="fa fa-long-arrow-left"></i>
+                                                        </a>
+                                                        <a class="btn btn-default" href="javascript: void(0);">Page: @pageNumber</a>
+                                                        <a class="btn btn-default @rightDisable" asp-page="/NXP/Pending" asp-route-pageNo="@rightPageNumber" >
+                                                            <i class="fa fa-long-arrow-right"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        @*<div id="tab-2" class="tab-pane">
+                            <div class="panel-heading clearfix">
+                                <h4 class="panel-title">View NXP Details</h4>
+                            </div>
+                            <div class="panel-body">
+                            </div>
+                            <br />
+                            <div id="RFIEditRoot">
+                            </div>
+                        </div>*@
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

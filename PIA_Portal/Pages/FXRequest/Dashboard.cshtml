@@ -1,0 +1,154 @@
+﻿@page
+@model PIA_Portal.Pages.FXRequest.DashboardModel
+@{
+    ViewData["Title"] = "FX Request-Dashboard";
+    string ThemeColour = PrefferedTheme.GetPreferedTheme();
+}
+
+<div class="page-title">
+    <h3>Dashboard</h3>
+    <div class="page-breadcrumb">
+        <ol class="breadcrumb">
+            <li><a href="FXRequest/Dashboard">Home</a></li>
+            <li class="active">Dashboard</li>
+        </ol>
+    </div>
+</div>
+<div id="main-wrapper">
+    <div class="sortable ui-sortable">
+        <div class="row">
+            <div class="col-lg-4 col-md-6">
+                <div class="panel info-box panel-@ThemeColour ui-sortable-handle">
+                    <div class="panel-body">
+                        <div class="info-box-stats">
+                            <p id="totalNoOfApprovedFXRequests" class="counter">0</p>
+                            <span class="info-box-title">No. of Approved FX Requests</span>
+                        </div>
+                        <div class="info-box-icon">
+                            <i class="icon-users"></i>
+                        </div>
+                        <div class="info-box-progress">
+                            <div class="progress progress-xs progress-squared bs-n">
+                                <div class="progress-bar progress-bar-success" role="progressbar" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" style="width: 40%">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="panel info-box panel-@ThemeColour ui-sortable-handle">
+                    <div class="panel-body">
+                        <div class="info-box-stats">
+                            <p id="totalNoOfPendingFXRequests" class="counter">0</p>
+                            <span class="info-box-title">No. of Pending FX Requests</span>
+                        </div>
+                        <div class="info-box-icon">
+                            <i class="icon-eye"></i>
+                        </div>
+                        <div class="info-box-progress">
+                            <div class="progress progress-xs progress-squared bs-n">
+                                <div class="progress-bar progress-bar-info" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" style="width: 80%">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="panel info-box panel-@ThemeColour ui-sortable-handle">
+                    <div class="panel-body">
+                        <div class="info-box-stats">
+                            <p><span id="totalNoOfRejectedFXRequests" class="counter">0</span></p>
+                            <span class="info-box-title">No. of Rejected FX Requests</span>
+                        </div>
+                        <div class="info-box-icon">
+                            <i class="icon-basket"></i>
+                        </div>
+                        <div class="info-box-progress">
+                            <div class="progress progress-xs progress-squared bs-n">
+                                <div class="progress-bar progress-bar-warning" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: 60%">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div><!-- Row -->
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="panel info-box panel-@ThemeColour ui-sortable-handle">
+                    <div class="panel-body">
+                        <div class="info-box-stats">
+                            <p id="totalNoOfFXRequests" class="counter">0</p>
+                            <span class="info-box-title">Total No. of FX Requests</span>
+                        </div>
+                        <div class="info-box-icon">
+                            <i class="icon-envelope"></i>
+                        </div>
+                        <div class="info-box-progress">
+                            <div class="progress progress-xs progress-squared bs-n">
+                                <div class="progress-bar progress-bar-danger" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="width: 50%">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="panel info-box panel-@ThemeColour ui-sortable-handle">
+                    <div class="panel-body">
+                        <div class="info-box-stats">
+                            <p id="totalApprovalBalance" class="counter">0</p>
+                            <span class="info-box-title">Total Available Balance</span>
+                        </div>
+                        <div class="info-box-icon">
+                            <i class="icon-briefcase"></i>
+                        </div>
+                        <div class="info-box-progress">
+                            <div class="progress progress-xs progress-squared bs-n">
+                                <div class="progress-bar progress-bar-danger" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="width: 50%">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-@ThemeColour">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Approved, Pending & Rejected Records (Flow Chart) Representation</h3>
+                </div>
+                <div class="panel-body">
+                    <div>
+                        <canvas id="fxchart1" height="90"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div style="margin-bottom:100px"></div>    
+</div>
+<!-- Main Wrapper -->
+@section Scripts{
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            $.get('/FXRequest/Dashboard?handler=CardStatistics').done(function (response) {
+                // alert(response); console.log(response);
+                $("#totalNoOfApprovedFXRequests").html(response.totalNoOfApprovedFXRequests);
+                $("#totalNoOfPendingFXRequests").html(response.totalNoOfPendingFXRequests); //alert(response.totalNoOfPendingRFIs);
+                $("#totalNoOfRejectedFXRequests").html(response.totalNoOfRejectedFXRequests);
+                $("#totalNoOfFXRequests").html(response.totalNoOfFXRequests);
+                $("#totalApprovalBalance").html(response.totalApprovalBalance);
+            });
+        });
+
+    </script>
+    <script src="/@ThemeColour/assets/js/pages/dashboard.js"></script>
+    <script src="/@ThemeColour/assets/plugins/chartsjs/Chart.min.js"></script>
+}
+

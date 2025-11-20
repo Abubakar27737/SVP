@@ -1,0 +1,129 @@
+﻿@page
+@model PIA_Portal.Pages.Partial.GetShipmentsModel
+@{
+    Layout = null;
+}
+
+@foreach (var shipment in Model.Shipments)
+{
+    <div class="table-responsive">
+        <table id="shipmentTable" class="table table-bordered">
+            <thead>
+                <tr>
+                    <td colspan="6">Expected Shipping Date ==> @shipment.ExpectedShippingDate</td>
+                    <td colspan="5">Vesel Name ==> @shipment.VesselName</td>
+                    <td colspan="5">Destination ==> @shipment.DestinationPort</td>
+                </tr>
+                <tr>
+                    <th>#</th>
+                    <th>Discharge Port</th>
+                    <th>Total FOB</th>
+                    <th>Bill of Lading Date</th>
+                    <th>Total Quantity</th>
+                    <th>Gross Weight</th>
+                    <th>Net Weight</th>
+                    <th>Vessel Name</th>
+                    <th>Destination Port</th>
+                    <th>Cargo Name</th>
+                    <th>Cargo Description</th>
+                    <th>Cargo UnitPrice</th>
+                    <th>Cargo Quantity</th>
+                    <th>Cargo Quality</th>
+                    <th>Cargo Gross Weight</th>
+                    <th>Cargo Net Weight</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="allShipments_tbody">                    
+                    <tr>
+                        @{int cargoCount = shipment.Cargos.Count; int i = 0;}
+                        <input value="@shipment.Id" type="hidden" />
+                        <th scope="row" rowspan="@cargoCount">@(i + 1)</th>
+                        <td rowspan="@cargoCount">@shipment.DischargePoint</td>
+                        <td rowspan="@cargoCount">@shipment.ToTalFOB</td>
+                        <td rowspan="@cargoCount">@shipment.ExpectedShippingDate</td>
+                        <td rowspan="@cargoCount">@shipment.TotalQuantity</td>
+                        <td rowspan="@cargoCount">@shipment.GrossWeight</td>
+                        <td rowspan="@cargoCount">@shipment.NetWeight</td>
+                        <td rowspan="@cargoCount">@shipment.VesselName</td>
+                        <td rowspan="@cargoCount">@shipment.DestinationPort</td>
+                        @if (shipment.Cargos?.Count > 0)
+                        {
+                            <td>@shipment.Cargos.ElementAt(0).Name</td>
+                            <td>@shipment.Cargos.ElementAt(0).Description</td>
+                            <td>@shipment.Cargos.ElementAt(0).UnitPrice</td>
+                            <td>@shipment.Cargos.ElementAt(0).Quantity</td>
+                            <td>@shipment.Cargos.ElementAt(0).Quality</td>
+                            <td>@shipment.Cargos.ElementAt(0).GrossWeight @shipment.Cargos.ElementAt(0).MeasurementUnit</td>
+                            <td>@shipment.Cargos.ElementAt(0).NetWeight @shipment.Cargos.ElementAt(0).MeasurementUnit</td>
+                        }
+                    <td rowspan="@cargoCount">
+                        @if (Model.SType == "cci")
+                        {
+                            if (Model.PrintType == "print")
+                            {
+                                <a href="/CCI?id=@shipment.Id&generate=print">Print CCI</a>
+                            }
+                            else
+                            {
+                                <a href="/CCI?id=@shipment.Id">Generate CCI</a>
+                            }
+                        }
+                        else if (Model.SType == "pci")
+                        {
+                            if (Model.PrintType == "print")
+                            {
+                                <a href="/PCI?id=@shipment.Id&generate=print">Print PCI</a>
+                                @if (Model.RFIDetails.HasPCIBeenGenerated)
+                                {
+                                    <span> || </span>
+                                    <a href="/CCI?id=@shipment.Id&generate=print">Print CCI</a>
+                                }
+                            }
+                            else
+                            {
+                                <a href="/PCI?id=@shipment.Id">Generate PCI</a>
+                                @if (Model.RFIDetails.HasPCIBeenGenerated)
+                                {
+                                    <span> || </span>
+                                    <a href="/CCI?id=@shipment.Id">Generate CCI</a>
+                                }
+                            }
+                        }
+                        else if (Model.SType == "nci")
+                        {
+                            if (Model.PrintType == "print")
+                            {
+                                <a href="/NCCI?id=@shipment.Id&generate=print">Print NCCI</a>
+                            }
+                            else
+                            {
+                                <a href="/NCCI?id=@shipment.Id">Generate NCCI</a>
+                            }
+                        }
+                        else if (Model.SType == "details")
+                        {
+                            <a href = "#" onclick = "populateTabPagesWithSpecifiedShipmentId(@shipment.RFIDetailsId, @shipment.Id)"> Details </a>
+                        }
+                    </td>
+                    </tr>
+                    @if (shipment.Cargos?.Count > 1)
+                    {
+                        @for (int a = 1; a < shipment.Cargos.Count; a++)
+                        {
+                            <tr name="shipment">
+                                <td>@shipment.Cargos.ElementAt(a).Name</td>
+                                <td>@shipment.Cargos.ElementAt(a).Description</td>
+                                <td>@shipment.Cargos.ElementAt(a).UnitPrice</td>
+                                <td>@shipment.Cargos.ElementAt(a).Quantity</td>
+                                <td>@shipment.Cargos.ElementAt(a).Quality</td>
+                                <td>@shipment.Cargos.ElementAt(a).GrossWeight @shipment.Cargos.ElementAt(a).MeasurementUnit</td>
+                                <td>@shipment.Cargos.ElementAt(a).NetWeight @shipment.Cargos.ElementAt(a).MeasurementUnit</td>
+                            </tr>
+                        }
+                    }
+            </tbody>
+        </table>
+    </div>
+}
+

@@ -1,0 +1,329 @@
+﻿@page
+@model PIA_Portal.Pages.Configurations.InstitutionsModel
+@{
+    ViewData["Title"] = "Institution - management";
+    string ThemeColour = PrefferedTheme.GetPreferedTheme();
+}
+
+<div class="page-title">
+    <h3>Institution Management</h3>
+    <div class="page-breadcrumb">
+        <ol class="breadcrumb">
+            <li><a href="/Index">Home</a></li>
+            <li class="active">Institutions</li>
+        </ol>
+    </div>
+</div>
+<div class="col-md-12">
+    <div class="panel panel-@ThemeColour">
+        <div class="panel-body">
+            @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionCreateInstitution")).Succeeded)
+            {
+                <div class="form-inline">
+                    <button type="button" onclick="toggleBtnVisibility()" class="btn btn-success">Create New Institution</button>
+                </div>
+            }
+            @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionCreateInstitution")).Succeeded)
+            {
+                <div class="modal fade bs-example-modal-sm sc-create-Modal" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                <h4 class="modal-title" id="mySmallModalLabel">New Institution</h4>
+                            </div>
+                            <form id="instForm" method="post" class="form-horizontal">
+                                <div class="panel panel-@ThemeColour">
+                                    <div class="panel-body">
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">PIA Code</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="Institution.InstitutionCode" class="form-control m-b-sm" placeholder="Institution Code">
+                                            </div>
+                                            <span asp-validation-for="Institution.InstitutionCode" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Name</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="Institution.Name" class="form-control m-b-sm" placeholder="Institution Name">
+                                            </div>
+                                            <span asp-validation-for="Institution.Name" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Short Name</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="Institution.ShortName" class="form-control m-b-sm" placeholder="Institution Short Name">
+                                            </div>
+                                            <span asp-validation-for="Institution.ShortName" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Email</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="Institution.Email" class="form-control m-b-sm" placeholder="Institution Email">
+                                            </div>
+                                            <span asp-validation-for="Institution.Email" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Institution Type</label>
+                                            <div class="col-sm-10">
+                                                <select asp-for="Institution.InstitutionTypeId" asp-items="ViewBag.InstitutionType" class="form-control m-b-sm">
+                                                    <option></option>
+                                                </select>
+                                            </div>
+                                            <span asp-validation-for="Institution.InstitutionTypeId" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Address</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="Institution.Address" class="form-control m-b-sm" placeholder="Institution Address">
+                                            </div>
+                                            <span asp-validation-for="Institution.Address" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Phone Number</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="Institution.PhoneNumber" class="form-control m-b-sm" placeholder="Institution Phone Number">
+                                            </div>
+                                            <span asp-validation-for="Institution.PhoneNumber" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                                    <button type="button" id="SaveInstitution" class="btn btn-success" onclick="createInstitution()">Create Institution</button>
+                                    <button type="button" id="UpdateInstitution" class="btn btn-success hidden" onclick="updateInstitution()">Update Institution</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<div id="main-wrapper">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-@ThemeColour">
+                <div class="panel-body">
+                    <div class="table-responsive">
+                        <table id="example" class="display table" style="width: 100%; cellspacing: 0;">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.Institutions[0].Name)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.Institutions[0].InstitutionCode)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.Institutions[0].Email)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.Institutions[0].Address)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.Institutions[0].ShortName)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.Institutions[0].InstitutionType.Name)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.Institutions[0].PhoneNumber)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.Institutions[0].ModifiedDate)
+                                    </th>
+                                    <th>
+                                        @*@Html.DisplayNameFor(model => model.Institutions[0].ModifiedByUser.Name)*@Modifier's Name
+                                    </th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tfoot>
+                                <tr>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.Institutions[0].Name)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.Institutions[0].InstitutionCode)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.Institutions[0].Email)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.Institutions[0].Address)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.Institutions[0].ShortName)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.Institutions[0].InstitutionType.Name)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.Institutions[0].PhoneNumber)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.Institutions[0].ModifiedDate)
+                                    </th>
+                                    <th>
+                                        @*@Html.DisplayNameFor(model => model.Institutions[0].ModifiedByUser.Name)*@Modifier's Name
+                                    </th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                            <tbody id="productsBody">
+                                @foreach (var item in Model.Institutions)
+                                {
+                                <tr>
+                                    <td name="instName">
+                                        @Html.DisplayFor(modelItem => item.Name)
+                                    </td>
+                                    <td name="instCode">
+                                        @Html.DisplayFor(modelItem => item.InstitutionCode)
+                                    </td>
+                                    <td name="instEmail">
+                                        @Html.DisplayFor(modelItem => item.Email)
+                                    </td>
+                                    <td name="instAddress">
+                                        @Html.DisplayFor(modelItem => item.Address)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.ShortName)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.InstitutionType.Name)
+                                    </td>
+                                    <td name="instPhoneNumber">
+                                        @Html.DisplayFor(modelItem => item.PhoneNumber)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.ModifiedDate)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.ModifiedByUser.Name)
+                                    </td>
+                                    <td>
+                                        @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionModifyInstitutions")).Succeeded)
+                                        {
+                                            <a href="#" onclick="editInstitution(this, '@item.InstitutionCode')">Edit</a>
+                                        }
+                                        @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionDeactivateInstitutions")).Succeeded)
+                                        {
+                                            <span>&nbsp; &nbsp;</span>
+                                            <a href="#" onclick="deactivateInstitution(this, '@item.InstitutionCode')">Deactivate</a>
+                                        }
+                                    </td>
+                                </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!-- Row -->
+</div><!-- Main Wrapper -->
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial" />
+    <script type="text/javascript">
+        
+        function showCreateUserModal() {
+            $('.bs-example-modal-sm').appendTo("body").modal('show');
+        }
+
+        function toggleBtnVisibility()
+        {
+            $('#SaveInstitution').toggleClass('hidden', false);
+            $('#UpdateInstitution').toggleClass('hidden', true);
+            showCreateUserModal();
+        }
+
+        function editInstitution(me, instCode) {
+            var iName = $(me).parent().siblings('[name=instName]').html().trim();
+            var iEmail = $(me).parent().siblings('[name=instEmail]').children().html().trim();
+            var iAddress = $(me).parent().siblings('[name=instAddress]').html().trim();
+            var iPhoneNumber = $(me).parent().siblings('[name=instPhoneNumber]').html().trim();
+            $('#Institution_Name').val(iName);
+            $('#Institution_Email').val(iEmail);
+            $('#Institution_Address').val(iAddress);
+            $('#Institution_PhoneNumber').val(iPhoneNumber);
+            $('#Institution_InstitutionCode').val(instCode);
+            
+            $('#SaveInstitution').toggleClass('hidden', true);
+            $('#UpdateInstitution').toggleClass('hidden', false);
+            showCreateUserModal();
+        }
+
+        function deactivateInstitution(me, instCode) {
+            editInstitution(me, instCode)
+            if (confirm("Are you sure you want to deactivate this institution?")) {
+                var xhr = new XMLHttpRequest();
+                xhr.open("POST", "/Configurations/Institutions?handler=DeactivateInstitution");
+                xhr.onload = function (event) {
+                    $('.bs-example-modal-sm').modal('hide');
+                    alert("Success, server responded with: " + event.target.response); // raw response
+                    var response = JSON.parse(event.target.response); console.log(response);
+                    location.reload();
+                };
+                xhr.onerror = function (event) {
+                    console.log(event.target.response);
+                    alert("Error, server responded with: " + event.target.response); // raw response
+                };
+                xhr.onabort = function (event) {
+                    console.log(event.target.response);
+                    alert("Error -(aborted), server responded with: " + event.target.response); // raw response
+                };
+                // or onerror, onabort
+                var formData = new FormData(document.getElementById("instForm"));
+                xhr.send(formData);
+            } else {
+                
+            }
+        }
+
+        function createInstitution() {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/Configurations/Institutions");
+            xhr.onload = function (event) {
+                $('.bs-example-modal-sm').modal('hide');
+                alert("Success, server responded with: " + event.target.response); // raw response
+                location.reload();
+            };
+            xhr.onerror = function (event) {
+                console.log(event.target.response);
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            xhr.onabort = function (event) {
+                console.log(event.target.response);
+                alert("Error -(aborted), server responded with: " + event.target.response); // raw response
+            };
+            // or onerror, onabort
+            var formData = new FormData(document.getElementById("instForm"));
+            xhr.send(formData);
+        }
+
+        function updateInstitution() {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/Configurations/Institutions?handler=UpdateInstitution");
+            xhr.onload = function (event) {
+                $('.bs-example-modal-sm').modal('hide');
+                alert("Success, server responded with: " + event.target.response); // raw response
+                var response = JSON.parse(event.target.response); console.log(response);
+                location.reload();
+            };
+            xhr.onerror = function (event) {
+                console.log(event.target.response);
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            xhr.onabort = function (event) {
+                console.log(event.target.response);
+                alert("Error -(aborted), server responded with: " + event.target.response); // raw response
+            };
+            // or onerror, onabort
+            var formData = new FormData(document.getElementById("instForm"));
+            xhr.send(formData);
+        }
+    </script>
+}

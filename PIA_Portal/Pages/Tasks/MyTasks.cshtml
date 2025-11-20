@@ -1,0 +1,2128 @@
+﻿@page
+@model PIA_Portal.MyTasksModel
+@{
+    ViewData["Title"] = "MyTasks";
+    string ThemeColour = PrefferedTheme.GetPreferedTheme();
+}
+
+<div id="main-wrapper">
+    <div class="wrapper wrapper-content animated fadeInRight">
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="tabs-container">
+                    <ul class="nav nav-tabs">
+                        <li class="active"><a id="rfiListTab" data-toggle="tab" href="#tab-1" target="_self"> My Tasks</a></li>
+                        <li class=""><a id="rfiDetailsTab" data-toggle="tab" href="#tab-2" target="_self"> View RFI Details</a></li>
+                        @*<li class=""><a id="rfiSplitShipmentsTab" data-toggle="tab" href="#tab-3" target="_self"> View Split Shipments</a></li>*@
+                        <li class=""><a id="rfiInspectionTab" data-toggle="tab" href="#tab-4" target="_self"> Inspection Details</a></li>
+                        <li class=""><a id="rfiDocumentationTab" data-toggle="tab" href="#tab-5" target="_self"> Documentation Details</a></li>
+                        <li class=""><a id="rfiWorkflowTab" data-toggle="tab" href="#tab-6" target="_self"> Task Communication</a></li>
+                    </ul>
+                    <div class="tab-content">
+                        <div id="tab-1" class="tab-pane active">
+                            <div class="panel-heading clearfix">
+                                <h4 class="panel-title">My Task: </h4>
+                                <div style="float:right; margin-right:40px">
+                                    @if (User.IsInRole("DOCUMENTATION OFFICER") || User.IsInRole("DOCUMENTATION MANAGER"))
+                                    {
+                                        <span class="fieldset" style="margin-right:20px" id="piaTaskTypeSpan">
+                                            <input type="radio" class="no-uniform" name="duration" value="allpiaTask" id="allpiaTask" checked="">
+                                            <label for="All_Workflow">All Workflow</label>
+                                            <input type="radio" class="no-uniform" name="duration" value="PIA_REVIEWER" id="PIA_REVIEWER">
+                                            <label for="On_Workflow">On Workflow</label>
+                                            @if(User.IsInRole("DOCUMENTATION MANAGER"))
+                                            {
+                                                <input type="radio" class="no-uniform" name="duration" value="PIA_REVIEWER_CERTIFICATE" id="PIA_REVIEWER_CERTIFICATE">
+                                                <label for="On_CCI_Ready_Workflow">Ready for CCI</label>
+                                            }
+                                        </span>
+                                    }
+                                    <input type="checkbox" id="searchToggle" onclick="toggleSearchBoxesForColumns()"> : Advanced search
+                                </div>
+                            </div>
+                            <div class="panel-body">
+                                <div class="form-inline">
+                                    <div style="text-align: center">
+                                        Choose Date Field and Range: <select id="dateField" class="form-control" style="height:35px; width:auto; border-radius:3px; border-top:1px" placeholder="Date Field">
+                                            <option value=""> Choose a date field </option>
+                                            <option value="preLiftingMeetingDate"> Pre-Lifting Meeting Date </option>
+                                            <option value="commencedLoadingDate"> Commenced Loading Date </option>
+                                            <option value="completedLoadingDate"> Completed Loading Date </option>
+                                            <option value="nxPCreationDate"> NXP Creation Date </option>
+                                            <option value="createdDate"> RFI Creation Date </option>
+                                            <option value="modifiedDate"> RFI Last Modified Date </option>
+                                        </select>
+                                        FROM <input style="height:35px" type="date" id="dateFrom" />&nbsp;
+                                        TO &nbsp; <input style="height:35px" type="date" id="dateTo" />&nbsp;&nbsp;
+                                        <button type="button" onclick="FilterUsingDateField()" style="width:80px; height:35px; border-radius:3px" class="btn btn-info">Filter</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="panel-body">
+                                <div class="ibox float-e-margins">
+                                    <div class="ibox-title">
+                                        <hr style="border:none; height:2px; background-color: #d3cccc" />
+                                        <span style="float:left; font-weight:700">To do Tasks: </span>  
+                                        @if(User.IsInRole("DOCUMENTATION OFFICER") || User.IsInRole("DOCUMENTATION MANAGER"))
+                                        {
+                                            <button style="float:right; text-align:right; border-radius:3px" class="btn btn-info" onclick="updateTRMSNXPStatus()">Update TRMS NXP Status</button>
+                                        } 
+                                        <div class="clearfix"></div>
+                                    </div><hr />
+                                    <div class="ibox-content">
+                                        <div class="row">
+                                            <div class="table-responsive">
+                                                <table id="pagecontentDT" class="display table" style="width: 100%; cellspacing: 0;">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>S/N</th>
+                                                            <th>NXP Number</th>
+                                                            <th>NXP Status</th>
+                                                            <th>NXP Status</th>
+                                                            <th>Time Until NXP Expiry Period</th>
+                                                            <th>RFI Number</th>
+                                                            <th>Exporter Name</th>
+                                                            <th>Consignee Name</th>
+                                                            <th>Export Terminal</th>
+                                                            <th>RFI Creation Date</th>
+                                                            <th></th>
+                                                        </tr>
+                                                    </thead>
+
+                                                    <tfoot>
+                                                        <tr>
+                                                            <th>S/N</th>
+                                                            <th>NXPNumber</th>
+                                                            <th>NXPStatus</th>
+                                                            <th>NXP Status</th>
+                                                            <th>NXPExpiryPeriod</th>
+                                                            <th>RFINumber</th>
+                                                            <th>ExporterName</th>
+                                                            <th>ConsigneeName</th>
+                                                            <th>ExportTerminal</th>
+                                                            <th>CreatedDate</th>
+                                                            <th></th>
+                                                        </tr>
+                                                    </tfoot>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="tab-2" class="tab-pane">
+                            <div class="panel-heading clearfix">
+                                <h4 class="panel-title">View NXP Details</h4>
+                                <h5 style="color:limegreen; cursor:pointer">
+                                    <span style="float: left;" onclick="document.getElementById('rfiListTab').click()">==> BACK <==</span><span style="float: right;" onclick="document.getElementById('rfiInspectionTab').click()">==> NEXT <==</span>
+                                </h5>
+                            </div>
+                            <br />
+                            <div id="rfiDetailsRoot" class="panel-body">
+                                Select a task in the 'Assign Task' tab!
+                            </div>
+                        </div>
+                        @*<div id="tab-3" class="tab-pane">
+                        <div class="panel-heading clearfix">
+                        <h4 class="panel-title">View Split Shipments</h4>
+                        <h5 style="color:limegreen; cursor:pointer">
+                        <span style="float: left;" onclick="document.getElementById('rfiDetailsTab').click()">==> BACK <==</span><span style="float: right;" onclick="document.getElementById('rfiInspectionTab').click()">==> NEXT <==</span>
+                        </h5>
+                        </div>
+                        <br />
+                        <div id="rfiSplitShipmentsRoot" class="panel-body">
+                        There are no split shipments
+                        </div>
+                        </div>*@
+                        <div id="tab-4" class="tab-pane">
+                            <div class="panel-heading clearfix">
+                                <h4 class="panel-title">Inspection Details</h4>
+                                <h5 style="color:limegreen; cursor:pointer">
+                                    <span style="float: left;" onclick="document.getElementById('rfiDetailsTab').click()">==> BACK <==</span><span style="float: right;" onclick="document.getElementById('rfiDocumentationTab').click()">==> NEXT <==</span>
+                                </h5>
+                            </div>
+                            <br />
+                            <div id="rfiInspectionRoot" class="panel-body">
+                                Select a task in the 'Assign Task' tab!
+                            </div>
+                        </div>
+                        <div id="tab-5" class="tab-pane">
+                            <div class="panel-heading clearfix">
+                                <h4 class="panel-title">Inspection Details</h4>
+                                <h5 style="color:limegreen; cursor:pointer">
+                                    <span style="float: left;" onclick="document.getElementById('rfiInspectionTab').click()">==> BACK <==</span><span style="float: right;" onclick="document.getElementById('rfiWorkflowTab').click()">==> NEXT <==</span>
+                                </h5>
+                            </div>
+                            <br />
+                            <div id="rfiDocumentationRoot" class="panel-body">
+                                Select a task in the 'Assign Task' tab!
+                            </div>
+                        </div>
+                        <div id="tab-6" class="tab-pane">
+                            <div class="panel-body">
+                                <h5 style="color:limegreen; cursor:pointer">
+                                    <span style="float: left;" onclick="document.getElementById('rfiDocumentationTab').click()">==> BACK <==</span>
+                                </h5>
+                                <div id="rfiWorkflowRoot" class="panel-body">
+                                    Select a task in the 'Assign Task' tab!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade bs-example-modal-sm createShipmentModal" id="createShipmentModal" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" style="max-height: 780px; overflow-y: scroll;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="mySmallModalLabel">Input Inspected Values</h4>
+            </div>
+            <hr />
+            <form method="POST" class="form-horizontal">
+                <div class="panel panel-white" @*style="padding-top:220px"*@>
+                    <div class="panel-body">
+                        <div class="form-group" @*style="display:none"*@>
+                            <label class="col-sm-3 control-label">Destination Country</label>
+                            <div class="col-sm-9">
+                                <div class="row">
+                                    <div class="col-md-7">
+                                        <select id="country_InspectionDets" name="country_InspectionDets" asp-items="ViewBag.Countries" class="form-control m-b-sm">
+                                            <option value="">Select a Country</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group" @*style="display:none"*@>
+                            <label class="col-sm-3 control-label">Destination Terminal</label>
+                            <div class="col-sm-9">
+                                <div class="row">
+                                    <div class="col-md-7">
+                                        <select id="destinationPort_InspectionDets" name="destinationPort_InspectionDets" asp-items="ViewBag.Ports" class="form-control m-b-sm">
+                                            <option value="">Select a Terminal</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label">Total Quantity</label>
+                            <div class="col-sm-9">
+                                <input class="form-control m-b-sm" id="totalQuantity_InspectionDets" type="text" placeholder="Total Quantity" name="totalQuantity_InspectionDets" readonly required>
+                            </div>
+                        </div>
+                        @{
+                            string visibility = Model.IsOilBasedPIA ? "hidden" : "";
+                        }
+                        <div class="form-group" @visibility>
+                            <label class="col-sm-3 control-label">Mode Of Packaging</label>
+                            <div class="col-sm-9">
+                                <input class="form-control m-b-sm" id="modeOfPackaging_InspectionDets" type="text" placeholder="eg Barrel" name="modeOfPackaging_InspectionDets">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label">Gross Weight</label>
+                            <div class="col-sm-9">
+                                <input class="form-control m-b-sm" id="grossWeight_InspectionDets" type="text" placeholder="Gross Weight" name="grossWeight_InspectionDets" readonly required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label">Net Weight</label>
+                            <div class="col-sm-9">
+                                <input class="form-control m-b-sm" id="netWeight_InspectionDets" type="text" placeholder="Net Weight" name="netWeight_InspectionDets" readonly required>
+                            </div>
+                        </div>
+                        <div class="form-group" @*style="display:none"*@>
+                            <label class="col-sm-3 control-label">Bill of Lading Date</label>
+                            <div class="col-sm-9">
+                                <input class="form-control m-b-sm" id="expectedShippingDate_InspectionDets" type="date" placeholder="Expected Shipping Date" name="expectedShippingDate_InspectionDets" required>
+                            </div>
+                        </div>
+                        <div class="form-group" @*style="display:none"*@>
+                            <label class="col-sm-3 control-label">Discharge Terminal</label>
+                            <div class="col-sm-9">
+                                <select id="dischargePoint_InspectionDets" name="dischargePoint_InspectionDets" asp-items="ViewBag.HomePorts" class="form-control m-b-sm">
+                                    <option value="">Select a Terminal</option>
+                                </select>
+                            </div>
+                        </div>
+                        @if (!Model.IsOilBasedPIA)
+                        {
+                            <div class="form-group" id="containerInfoParent">
+                                <div style="text-align:center">
+                                    <button class="btn btn-primary" style="border-radius:5px" onclick="AddContainerInfo()">Add Container Info</button>
+                                </div>
+                                <br />
+                                <div class="col-md-10" style="float:right" id="containerInfo" name="containerInfo">
+                                    <div class="col-sm-5">
+                                        <label for="containerNumber_InspectionDets">Container Number</label>
+                                        <input required type="text" class="form-control" id="containerNumber_InspectionDets" name="containerNumber_InspectionDets" placeholder="Enter container number">
+                                    </div>
+                                    <div class="col-sm-5">
+                                        <label for="containerType_InspectionDets">Container Type</label>
+                                        <select required id="containerType_InspectionDets" name="containerType_InspectionDets" asp-items="ViewBag.ContainerTypes" class="form-control m-b-sm">
+                                            <option value="">Select a Container Type</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-2" style="text-align:center">
+                                        <button class="btn btn-danger" style="border-radius:5px" onClick="removeContainerInfo(this)">Delete</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <br />
+
+                            <br />
+                            <input class="form-control m-b-sm" id="quality_api" type="hidden" placeholder="API" name="quality_api">
+                            <input class="form-control m-b-sm" id="quality_bsw" type="hidden" placeholder="BS&W" name="quality_bsw">
+                            <input class="form-control m-b-sm" id="quality_sg" type="hidden" placeholder="SG" name="quality_sg">
+                        }
+                        else
+                        {
+                            <hr />
+
+                            <h4>Quality</h4>
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">API (American Petroluem Institute)</label>
+                                <div class="col-sm-9">
+                                    <input class="form-control m-b-sm" id="quality_api" type="number" placeholder="API" name="quality_api" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">BS and W (Basic Sediment and Water)</label>
+                                <div class="col-sm-9">
+                                    <input class="form-control m-b-sm" id="quality_bsw" type="number" placeholder="BS&W" name="quality_bsw" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">SG (Specific Gravity)</label>
+                                <div class="col-sm-9">
+                                    <input class="form-control m-b-sm" id="quality_sg" type="number" placeholder="SG" name="quality_sg" required>
+                                </div>
+                            </div>
+                        }
+                        <div class="form-group">
+                            @{
+                                string a = @Model.IsOilBasedPIA ? "Oil/Crude" : "Cargo";
+                                <div style="background-color:antiquewhite">
+                                    <div style="margin: auto; width: 60%; padding: 10px;">
+                                        <a href="#" id="addCargos" data-type="address" data-pk="1" data-title="Please, fill @a details" class="editable editable-click">Click to Add @a</a>
+                                    </div>
+                                </div>
+                            }
+                        </div><br />
+                        <div class="col-lg-12">
+                            <div class="col-lg-1"></div>
+                            <div class="col-lg-11 table-responsive">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Cargo Name</th>
+                                            <th>Cargo Description</th>
+                                            <th>Cargo UnitPrice</th>
+                                            <th>Cargo Quantity</th>
+                                            <th>Cargo Quality</th>
+                                            <th>Cargo Quality Description</th>
+                                            <th>Cargo Gross Weight</th>
+                                            <th>Cargo Net Weight</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="cargoBody">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <br /><br /><br /><br />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-success" id="saveShipmentbtn" onclick="saveShipment()" disabled>Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade bs-example-modal-sm showShpmntDetailsModal" id="showShpmntDetailsModal" tabindex="-500" >
+    <div class="modal-dialog modal-lg" style="max-height: 780px; overflow-y: scroll;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="mySmallModalLabel">New Shipment</h4>
+            </div>
+            <hr />
+            <div class="panel panel-white">
+                <div class="panel-body" id="tableOfShipments">
+                    
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts{
+
+    <script type="text/javascript">
+        var QualityDdl = "";
+        var CargoTypesDdl = "";
+        var ExportTerminalDdl = "";
+        var CountryDdl = "";
+        var DichargeTerminalDdl = "";
+        var allItems = [];
+        var allCTItems = [];
+        var allETItems = [];
+        var allCountries = [];
+        var allDTItems = [];
+        var allCrgItems = [];
+
+
+
+        var cargos = []; var cargoRN = 0;
+        var containers = [];
+        //var maxCargoQuantity = 20;
+        var maxCargoQuantities = [];
+        var mycargoName = "";
+
+        function populateLoadingPortDdl(){
+            //var data3 = [{ id: 0, text: 'enhancement' }, { id: 1, text: 'bug' }, { id: 2, text: 'duplicate' }, { id: 3, text: 'invalid' }, { id: 4, text: 'wontfix' }];
+            //$(".js-example-data-array").select2({
+            //    data: data3
+            //});
+            var detailsUrl = '/Partial/RFIEditInspection?handler=Ports';
+            $.get(detailsUrl, function(data, status) {
+                //console.log("Data: " + data + "\nStatus: " + status);
+                var data2 = [];
+                
+                $.each(data, function (index, value) {
+                    var option = {id: value.id, text: value.name};
+                    data2.push(option);
+                });
+                //console.log("data2: ", data2);
+                $(".js-example-data-array").select2({
+                    data: data2
+                });
+            });
+        }
+
+        function populateTabPages(the_id) {
+            detailsPage(the_id);
+            inspectionPage(the_id);
+            documentationPage(the_id);
+            workflowPage(the_id);
+            //getMaxCargoQuantities(the_id);
+        }
+        function populateTabPagesWithSpecifiedShipmentId(the_id, shpmntId) {
+            detailsPage(the_id);
+            inspectionPageWithShipmentId(the_id, shpmntId);
+            documentationPageWithShipmentId(the_id, shpmntId);
+            workflowPage(the_id);
+            //getMaxCargoQuantities(the_id);
+        }
+
+        function removeContainerInfo(e) {
+            e.parentNode.parentNode.parentNode.removeChild(e.parentNode.parentNode);
+            GetContainerInfo();
+        }
+
+        function isEmpty(input) {
+            if (input === null || input === undefined || input.trim() === '') {
+                return true;
+            }
+            if (input.replace(/\s/g, '').length) {
+                return false;
+            } return true;
+        };
+
+        function GetContainerInfo() {
+            containers = [];
+            var containerInfos = document.getElementsByName("containerInfo");
+            containerInfos.forEach((containerInfo) => {
+                var cNumValue = containerInfo.querySelectorAll("#containerNumber_InspectionDets")[0].value;
+                var cTypeValue = containerInfo.querySelectorAll("#containerType_InspectionDets")[0].value;
+
+                if(!isEmpty(cNumValue) && !isEmpty(cTypeValue)){
+                    var containerInfo = { number: cNumValue, containerTypeID: cTypeValue, createdDate: new Date() };                
+                    containers.push(containerInfo);
+                }
+            });
+            console.log(containers);
+        }
+
+        function AddContainerInfo() {
+            $('#containerInfo').clone().appendTo("#containerInfoParent");
+        }
+
+        function populateCargoNames(the_id) {
+            var detailsUrl = '/Partial/RFIEditInspection?handler=Cargos&rfiId=' + the_id;
+            $.get(detailsUrl, function(data, status) {
+                //alert("Data: " + data + "\nStatus: " + status);
+                var allItems = [];
+                allItems = data;
+                console.log(allItems);
+                $.each(allItems, function(index, value) {
+                    //$('#cargoNameIA').append($('<option>', {
+                    //    value: value,
+                    //    text: value
+                    //})); alert('worked');
+                    var option = document.createElement("option");
+                    option.text = value;
+                    option.value = value;
+                    var select = document.getElementById("cargoNameIA");
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        function showShipmentModal() {
+            //$('.createShipmentModal').appendTo("body").modal('show');
+            $('.createShipmentModal').modal('show');
+        }
+
+        //function getMaxCargoQuantity(the_id) {
+        //    var detailsUrl = '/Partial/RFIEditInspection?handler=CargoMaxQuantity&id=' + the_id;
+        //    fetch(detailsUrl)
+        //        .then((response) => {
+        //            return response.text();
+        //        })
+        //        .then((result) => {
+        //            maxCargoQuantity = result;
+        //            console.log('maxCargoQuantity: ' + maxCargoQuantity);
+        //        });
+        //}
+
+        function getMaxCargoQuantities(the_id) {
+            var detailsUrl = '/Partial/RFIEditInspection?handler=MaxQuantityForAllCargos&id=' + the_id;
+            fetch(detailsUrl)
+                .then((response) => {
+                    return response.text();
+                })
+                .then((result) => {
+                    maxCargoQuantities = JSON.parse(result);
+                    console.log('maxCargoQuantities: ' + maxCargoQuantities);
+                });
+        }
+
+        function detailsPage(the_id) {
+            var replaceID = 'rfiDetailsRoot';
+            var detailsUrl = '/Partial/RFIDetails?id=' + the_id;
+            fetch(detailsUrl)
+                .then((response) => {
+                    return response.text();
+                })
+                .then((result) => {
+                    document.getElementById(replaceID).innerHTML = result;
+                    document.getElementById('rfiDetailsTab').click();
+                });
+        }
+
+        function workflowPage(the_id) {
+            var replaceID = 'rfiWorkflowRoot';
+            var workfowUrl = '/Partial/RFIWorkflow?id=' + the_id;
+            //alert(workfowUrl);
+            fetch(workfowUrl)
+                .then((response) => {
+                    //alert("sort working");
+                    return response.text();
+                })
+                .then((result) => {
+                    document.getElementById(replaceID).innerHTML = result;
+                });
+        }
+
+        function saveInspectionDets() {
+            //alert($('#RFIDetails_ExportTerminal').val());
+            var r = confirm("Are you sure you want to save these Inspection Details?");
+            if (r == true) {
+                var inspectionDetFormElement = document.getElementById('inspection_details');
+                var allInputs = inspectionDetFormElement.getElementsByTagName("input");
+                var allTextareas = inspectionDetFormElement.getElementsByTagName("textarea");
+                var allSelects = inspectionDetFormElement.getElementsByTagName("select");
+                var RFIDetails = {};
+                for (var i = 0, len = allInputs.length; i < len; i++) {
+                    var elementName = allInputs[i].getAttribute('name');
+                    if (elementName != null && elementName.indexOf('RFIDetails.') != -1) {
+                        var name = elementName.substring(11);
+                        RFIDetails = { ...RFIDetails, ...{ [name]: allInputs[i].value } };
+                    }
+                }
+                for (var i = 0, len = allTextareas.length; i < len; i++) {
+                    var elementName = allTextareas[i].getAttribute('name'); //alert(elementName);
+                    if (elementName != null && elementName.indexOf('RFIDetails.') != -1) {
+                        var name = elementName.substring(11);
+                        RFIDetails = { ...RFIDetails, ...{ [name]: allTextareas[i].value } };
+                    }
+                }
+                for (var i = 0, len = allSelects.length; i < len; i++) {
+                    var elementName = allSelects[i].getAttribute('name'); //alert(elementName);
+                    if (elementName != null && elementName.indexOf('RFIDetails.') != -1) {
+                        var name = elementName.substring(11);
+                        RFIDetails = { ...RFIDetails, ...{ [name]: allSelects[i].value } };
+                    }
+                }
+                //console.log(RFIDetails);
+                $.ajax({
+                    type: "POST",
+                    url: "/Partial/RFIEditInspection?handler=InspectionDetails",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    "data": JSON.stringify(RFIDetails),
+                    beforeSend: function(xhr) {
+                        xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+                    }
+                })
+                    .done(function(response) {
+                        document.getElementById('dialog').innerHTML = 'Saved Successfully';
+                        $("#dialog").dialog("open");
+                    })
+                    .fail(function(response) {
+                        //console.log(response);
+                        document.getElementById('dialog').innerHTML = response.responseText + '<p style="text-align:center">--> Contact CBN with a screenshot of the error above. If there isnt any error above, kindly reload your page and try again. <--</p>';
+                        $("#dialog").dialog("open");
+                    });
+            } else {
+                alert("Action Canceled!");
+            }
+        }
+
+        function saveCargoQuantityDets() {
+            var r = confirm("Are you sure you want to save these Cargo Quantity Details?");
+            if (r == true) {
+                var acqDetFormElement = document.getElementById('acQuantities');
+                var allInputs = acqDetFormElement.getElementsByTagName("input");
+                var acqDetails = [];
+                for (var i = 0, len = allInputs.length; i < len; i++) {
+                    var elementName = allInputs[i].getAttribute('name');
+                    if (elementName != null) {
+                        var acq = { name: elementName, quantity: allInputs[i].value };
+                        acqDetails.push(acq);
+                    }
+                }
+                var acqDet = { acqList: acqDetails, rfiId: $("#RFIDetails_Id").val() };
+                //console.log(RFIDetails);
+                $.ajax({
+                    type: "POST",
+                    url: "/Partial/RFIEditInspection?handler=ACQDetails",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    "data": JSON.stringify(acqDet),
+                    beforeSend: function(xhr) {
+                        xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+                    }
+                })
+                    .done(function(response) {
+                        document.getElementById('dialog').innerHTML = 'Saved Successfully';
+                        $("#dialog").dialog("open");
+                    })
+                    .fail(function(response) {
+                        //console.log(response);
+                        document.getElementById('dialog').innerHTML = response.responseText + '<p style="text-align:center">--> Contact CBN with a screenshot of the error above. If there isnt any error above, kindly reload your page and try again. <--</p>';
+                        $("#dialog").dialog("open");
+                    });
+            } else {
+                alert("Action Canceled!");
+            }
+        }
+
+        function saveShipment() {
+            //var shipment = {
+            //    rfIDetailsId: document.getElementById("RFIDetails_Id").value, dischargePoint: document.getElementById("dischargePoint_InspectionDets").value,
+            //    toTalFOB: document.getElementById("toTalFOB_InspectionDets").value, expectedShippingDate: document.getElementById("expectedShippingDate_InspectionDets").value,
+            //    totalQuantity: document.getElementById("totalQuantity_InspectionDets").value, grossWeight: document.getElementById("grossWeight_InspectionDets").value,
+            //    netWeight: document.getElementById("netWeight_InspectionDets").value, destinationPort: document.getElementById("destinationPort_InspectionDets").value, cargos: cargos
+            //};
+            GetContainerInfo();
+            var shipment = {
+                dischargePoint: document.getElementById("dischargePoint_InspectionDets").value, expectedShippingDate: document.getElementById("expectedShippingDate_InspectionDets").value,
+                country: document.getElementById("country_InspectionDets").value, destinationPort: document.getElementById("destinationPort_InspectionDets").value,
+                rfIDetailsId: document.getElementById("RFIDetails_Id").value, totalQuantity: document.getElementById("totalQuantity_InspectionDets").value, modeOfPackaging: document.getElementById("modeOfPackaging_InspectionDets").value, grossWeight: document.getElementById("grossWeight_InspectionDets").value,
+                loadingRefNo: document.getElementById("RFIDetails_LoadingReferenceNumber").value, vesselName: document.getElementById("RFIDetails_VesselName").value, vesselIMONo: document.getElementById("RFIDetails_VesselIMONumber").value,
+                    /*dateOfInspection: document.getElementById("RFIDetails_InspectionDate").value,*/ netWeight: document.getElementById("netWeight_InspectionDets").value,
+                qualityAPI: document.getElementById("quality_api").value, qualityBSW: document.getElementById("quality_bsw").value, qualitySG: document.getElementById("quality_sg").value, cargos: cargos, containers: containers
+            };
+            //alert('shipment compiled'); console.log(shipment);
+            var cargoCount = cargos.length;
+            //shipment.cargos = [...cargos];console.log(shipment);
+            var shipmentJson = JSON.stringify(shipment); console.log(shipment);
+            $.ajax({
+                type: "POST",
+                url: "/Tasks/MyTasks?handler=AddShipment",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                "data": JSON.stringify({
+                    rfIDetailsId: document.getElementById("RFIDetails_Id").value, dischargePoint: document.getElementById("dischargePoint_InspectionDets").value,
+                    expectedShippingDate: document.getElementById("expectedShippingDate_InspectionDets").value, country: document.getElementById("country_InspectionDets").value,
+                    totalQuantity: document.getElementById("totalQuantity_InspectionDets").value, modeOfPackaging: document.getElementById("modeOfPackaging_InspectionDets").value, grossWeight: document.getElementById("grossWeight_InspectionDets").value,
+                    loadingRefNo: document.getElementById("RFIDetails_LoadingReferenceNumber").value, vesselName: document.getElementById("RFIDetails_VesselName").value, vesselIMONo: document.getElementById("RFIDetails_VesselIMONumber").value,
+                        /*dateOfInspection: document.getElementById("RFIDetails_InspectionDate").value,*/ netWeight: document.getElementById("netWeight_InspectionDets").value, destinationPort: document.getElementById("destinationPort_InspectionDets").value,
+                    qualityAPI: document.getElementById("quality_api").value, qualityBSW: document.getElementById("quality_bsw").value, qualitySG: document.getElementById("quality_sg").value, cargos: cargos, containers: containers
+                }),
+                beforeSend: function(xhr) {
+                    xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+                }
+            })
+                .done(function(response) {
+                    document.getElementById('dialog').innerHTML = 'Shipment Added Successfully'; console.log(response);
+                    //var shipmentHtml = '<tr name="shipment"><input type="hidden" name="shipmentId" value="' + response.id + '" />' +
+                    //    '<th scope="row" rowspan=' + '"' + cargoCount + '"> * </th>' +
+                    //    '<td rowspan=' + '"' + cargoCount + '">' + response.dischargePoint + '</td>' +
+                    //    '<td rowspan=' + '"' + cargoCount + '">' + response.toTalFOB + '</td>' +
+                    //    '<td rowspan=' + '"' + cargoCount + '">' + response.expectedShippingDate + '</td>' +
+                    //    '<td rowspan=' + '"' + cargoCount + '">' + response.totalQuantity + '</td>' +
+                    //    '<td rowspan=' + '"' + cargoCount + '">' + response.grossWeight + '</td>' +
+                    //    '<td rowspan=' + '"' + cargoCount + '">' + response.netWeight + '</td>' +
+                    //    '<td>' + response.cargos[0].name + '</td>' +
+                    //    '<td>' + response.cargos[0].description + '</td>' +
+                    //    '<td>' + response.cargos[0].unitPrice + '</td>' +
+                    //    '<td>' + response.cargos[0].quantity + '</td>' +
+                    //    '<td>' + response.cargos[0].quality + '</td>' +
+                    //    '<td>' + response.cargos[0].grossWeight + ' ' + response.cargos[0].measurementUnit + 's </td>' +
+                    //    '<td>' + response.cargos[0].netWeight + ' ' + response.cargos[0].measurementUnit + 's </td>' +
+                    //    '<td rowspan=' + '"' + cargoCount + '"> <button type="button" style="border-radius:5px" class="btn btn-danger" onclick="deleteShipment(this)">x</button> </td></tr > ';
+                    //console.log(shipmentHtml);
+                    //if (response.cargos.length > 1) {
+                    //    for (var b = 1; b < response.cargos.length; b++) {
+                    //        shipmentHtml = shipmentHtml + '<tr name="shipment"><td>' + response.cargos[b].name + '</td>' +
+                    //    '<td>' + response.cargos[b].description + '</td>' +
+                    //    '<td>' + response.cargos[b].unitPrice + '</td>' +
+                    //    '<td>' + response.cargos[b].quantity + '</td>' +
+                    //    '<td>' + response.cargos[b].quality + '</td>' +
+                    //    '<td>' + response.cargos[b].grossWeight + ' ' + response.cargos[b].measurementUnit + 's </td>' +
+                    //    '<td>' + response.cargos[b].netWeight + ' ' + response.cargos[b].measurementUnit + 's </td></tr>';
+                    //    }
+                    //}
+                    //console.log(shipmentHtml);
+                    //$('#allShipments_tbody').append(shipmentHtml);
+                    //alert(shipment.rfIDetailsId);
+                    inspectionPage(shipment.rfIDetailsId);
+                    $('.createShipmentModal').modal('hide');
+                })
+                .fail(function(response) {
+                    console.log(response);
+                    document.getElementById('dialog').innerHTML = response.responseText + '<p style="text-align:center">--> Contact CBN with a screenshot of the error above. If there isnt any error above, kindly reload your page and try again. <--</p>';
+                })
+                .always(function() {
+                    $("#dialog").dialog("open");
+                });
+        }
+
+        function editShipment(me) {
+            var shipmentId = $(me).parent().siblings('[name=shipmentId]').val();
+            showShipmentModal();
+        }
+
+        function deleteShipment(me) {
+            var r = confirm("Are you sure you want to delete this shipment?");
+            if (r == true) {
+                var shipmentId = $(me).parent().siblings('[name=shipmentId]').val();
+
+                $.ajax({
+                    type: "POST",
+                    url: "/Tasks/MyTasks?handler=DeleteShipment",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    "data": shipmentId,
+                    beforeSend: function(xhr) {
+                        xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+                    }
+                })
+                    .done(function(response) {
+                        document.getElementById('dialog').innerHTML = 'Shipment Inspection Report Deleted Successfully'; //console.log(response);
+                        var btnToShowShipmentModal = document.getElementById("btnToShowShipmentModal");
+                        btnToShowShipmentModal.style.display = "block";
+                        //var rowIndex = me.parentNode.parentNode.rowIndex;
+                        //var rs = me.parentNode.rowSpan;
+                        //var tot = rowIndex + rs;
+                        //for (var i = rowIndex, len = tot; i < len; i++) {
+                        //    document.getElementById("shipmentTable").deleteRow(i);
+                        //}
+                        var rid = document.getElementById('RFIDetails_Id').value;
+                        inspectionPage(rid);
+                    })
+                    .fail(function(response) {
+                        //console.log(response);
+                        document.getElementById('dialog').innerHTML = response.responseText + '<p style="text-align:center">--> Contact CBN with a screenshot of the error above. If there isnt any error above, kindly reload your page and try again. <--</p>';
+                    })
+                    .always(function() {
+                        $("#dialog").dialog("open");
+                    });
+
+
+                $(me).parent().parent().remove();
+            } else {
+                alert("Action Canceled!");
+            }
+        }
+
+        function PrintDiv() {
+            window.location.href = '/Tasks/CompleteRegistration?handler=PrintRFIDetails&rfiID=' + $("#RFIDetails_Id").val();
+            //var printWindow = window.open('', 'PRINT', 'height=400,width=700');
+            //printWindow.document.write('<html><head><title>Print DIV Content</title>');
+            //printWindow.document.write('</head><body ><h1>INSPECTION DETAILS</h1>');
+            //printWindow.document.write(document.getElementById("printdivcontent").innerHTML);
+            //printWindow.document.write('</body></html>');
+            //printWindow.document.close(); // necessary for IE >= 10
+            //printWindow.focus(); // necessary for IE >= 10
+            //printWindow.print();
+            //printWindow.close();
+        }
+
+        //function saveFOB() {
+        //    var r = confirm("Are you sure you want to save?");
+        //    if (r == true) {
+        //        $.ajax({
+        //            type: "POST",
+        //            url: "/Partial/RFIFOB?handler=SaveFOB",
+        //            contentType: "application/json; charset=utf-8",
+        //            dataType: "json",
+        //            "data": JSON.stringify({
+        //                rfiDetailsId: $("#RFIDetails_Id").val(),
+        //                fob: $('#finalFOBValue').val()
+        //            }),
+        //            beforeSend: function (xhr) {
+        //                xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+        //            }
+        //        })
+        //            .done(function (response) {
+        //                document.getElementById('dialog').innerHTML = 'Verification Saved Successfully';
+        //            })
+        //            .fail(function (response) {
+        //                document.getElementById('dialog').innerHTML = response.responseText + '<p style="text-align:center">--> Contact CBN with a screenshot of the error above. If there isnt any error above, kindly reload your page and try again. <--</p>';
+        //            })
+        //            .always(function () {
+        //                $("#dialog").dialog("open");
+        //            });
+        //    } else {
+        //        alert("Action Canceled!");
+        //    }
+        //}
+
+        function deleteCargo(me) {
+            var genRowId = $(me).parent().siblings('[name=genIdNo]').val();
+            var newCargos = cargos.filter((elem) => {
+                if (elem.genRowId != genRowId) {
+                    //maxCargoQuantity = parseFloat(maxCargoQuantity) + parseFloat(elem.quantity);
+                    //console.log('maxCargoQuantity: ' + maxCargoQuantity);
+                    return true;
+                }
+            }); //alert(newCargos.length);
+            cargos = newCargos;
+            $(me).parent().parent().remove();
+        }
+
+        function saveAppraisal(shpmtId) {
+            var r = confirm("Are you sure you want to save?");
+            if (r == true) {
+                var markup = $('#decodedAppraisalHtml').summernote('code');
+                $('#decodedAppraisalHtml').destroy(); console.log(markup);
+                $.ajax({
+                    type: "POST",
+                    url: "/Tasks/MyTasks?handler=SaveAppraisal",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    "data": JSON.stringify({
+                        rfiDetailsId: $("#RFIDetails_Id").val(),
+                        shipmentId: shpmtId,
+                        htmlText: $('#decodedAppraisalHtml').html()
+                    }),
+                    beforeSend: function(xhr) {
+                        xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+                    }
+                })
+                    .done(function(response) {
+                        document.getElementById('dialog').innerHTML = 'Appraisal saved Successfully';
+                    })
+                    .fail(function(response) {
+                        document.getElementById('dialog').innerHTML = response.responseText + '<p style="text-align:center">--> Contact CBN with a screenshot of the error above. If there isnt any error above, kindly reload your page and try again. <--</p>';
+                    })
+                    .always(function() {
+                        $("#dialog").dialog("open");
+                    });
+            } else {
+                alert("Action Canceled!");
+            }
+        }
+
+        function editAppraisal(me) {
+            $('#decodedAppraisalHtml').summernote({ focus: true });
+            $(me).hide();
+        }
+
+        function saveCertificateVerification() {
+            var r = confirm("Are you sure you want to save?");
+            if (r == true) {
+                var certificateVerification = [];
+                document.getElementsByName('certVerification').forEach((value, index, ar) => {
+                    var cvKey = value.querySelectorAll("input[type=checkbox]").item(0).getAttribute('name');
+                    var cvValue = value.querySelectorAll("input[type=checkbox]").item(0).checked;
+                    var newRFI = { rfIDetailsId: $("#RFIDetails_Id").val(), regulatorId: cvKey, isVerified: cvValue };
+                    certificateVerification.push(newRFI);
+                });
+                //console.log(certificateVerification);
+
+                $.ajax({
+                    type: "POST",
+                    url: "/Tasks/MyTasks?handler=CreateOrUpdateRegulatorCertificateVerification",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    "data": JSON.stringify(certificateVerification),
+                    beforeSend: function(xhr) {
+                        xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+                    }
+                })
+                    .done(function(response) {
+                        document.getElementById('dialog').innerHTML = 'Verification Saved Successfully';
+                    })
+                    .fail(function(response) {
+                        document.getElementById('dialog').innerHTML = response.responseText + '<p style="text-align:center">--> Contact CBN with a screenshot of the error above. If there isnt any error above, kindly reload your page and try again. <--</p>';
+                    })
+                    .always(function() {
+                        $("#dialog").dialog("open");
+                    });
+            } else {
+                alert("Action Canceled!");
+            }
+        }
+
+        function saveDocumentationAppraisal(shpmtId) {
+            var r = confirm("Are you sure you want to save?");
+            if (r == true) {
+                var markup = $('#decodedAppraisalHtml').summernote('code');
+                $('#decodedAppraisalHtml').destroy(); console.log(markup);
+                $.ajax({
+                    type: "POST",
+                    url: "/Partial/RFIFOB?handler=SaveDocumentationAppraisal",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    "data": JSON.stringify({
+                        rfiDetailsId: $("#RFIDetails_Id").val(),
+                        shipmentId: shpmtId,
+                        htmlText: $('#decodedAppraisalHtml').html()
+                    }),
+                    beforeSend: function(xhr) {
+                        xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+                    }
+                })
+                    .done(function(response) {
+                        document.getElementById('dialog').innerHTML = 'Appraisal saved Successfully';
+                    })
+                    .fail(function(response) {
+                        document.getElementById('dialog').innerHTML = response.responseText + '<p style="text-align:center">--> Contact CBN with a screenshot of the error above. If there isnt any error above, kindly reload your page and try again. <--</p>';
+                    })
+                    .always(function() {
+                        $("#dialog").dialog("open");
+                    });
+            } else {
+                alert("Action Canceled!");
+            }
+        }
+
+        function editDocumentationAppraisal(me) {
+            $('#decodedDocumentationAppraisalHtml').summernote({ focus: true });
+            $(me).hide();
+        }
+
+        function documentationPage(the_id) {
+            var replaceID = 'rfiDocumentationRoot';
+            var documentationUrl = '/Partial/RFIFOB?id=' + the_id;
+            fetch(documentationUrl)
+                .then((response) => {
+                    //alert("sort working");
+                    return response.text();
+                })
+                .then((result) => {
+                    document.getElementById(replaceID).innerHTML = result;
+                });
+        }
+
+        function documentationPageWithShipmentId(the_id, shpmntId) {
+            var replaceID = 'rfiDocumentationRoot';
+            var documentationUrl = '/Partial/RFIFOB?id=' + the_id + '&shipmentId=' + shpmntId;
+            fetch(documentationUrl)
+                .then((response) => {
+                    //alert("sort working");
+                    return response.text();
+                })
+                .then((result) => {
+                    document.getElementById(replaceID).innerHTML = result;
+                });
+        }
+
+        function inspectionPageWithShipmentId(the_id, shpmntId) {
+            var replaceID = 'rfiInspectionRoot';
+            var inspectionUrl = '/Partial/RFIEditInspection?id=' + the_id + '&shipmentId=' + shpmntId;
+            //alert(inspectionUrl);
+            fetch(inspectionUrl)
+                .then((response) => {
+                    //alert("sort working");
+                    return response.text();
+                })
+                .then((result) => {
+                    cargos = []; cargoRN = 0;
+                    document.getElementById(replaceID).innerHTML = result;
+
+                    $("#uploader").pluploadQueue({
+                        // General settings
+                        runtimes: 'html5,flash,silverlight,html4',
+                        url: "/Tasks/MyTasks?handler=FileUpload",
+
+                        chunk_size: '5mb',
+                        rename: true,
+                        dragdrop: true,
+
+                        headers: {
+                            "XSRF-TOKEN": $('input[name="__RequestVerificationToken"]').val()
+                        },
+
+                        multipart_params: {
+                            rfiDetailsId: $("#RFIDetails_Id").val(),
+                            shipmentId: $("#currentShipmentId").val()
+                        },
+
+                        filters: {
+                            // Maximum file size
+                            max_file_size: '10mb',
+                            // Specify what files to browse for
+                            mime_types: [
+                                { title: "Image files", extensions: "jpg,gif,png" },
+                                { title: "PDF files", extensions: "pdf" },
+                                { title: "Zip files", extensions: "zip" },
+                                { title: "Exccel files", extensions: "xlsx" },
+                                { title: "Word files", extensions: "docx" }
+                            ]
+                        },
+
+                        // Resize images on clientside if we can
+                        resize: {
+                            width: 200,
+                            height: 200,
+                            quality: 90,
+                            crop: true // crop to exact dimensions
+                        },
+
+
+                        // Flash settings
+                        flash_swf_url: '/@ThemeColour/assets/plugins/plupload/js/Moxie.swf',
+
+                        // Silverlight settings
+                        silverlight_xap_url: '/@ThemeColour/assets/plugins/plupload/js/Moxie.xap'
+                    });
+                    var btnToShowShipmentModal = document.getElementById("btnToShowShipmentModal");
+                    if (btnToShowShipmentModal) {
+                        if (document.getElementById("shipmentRow")) {
+                            btnToShowShipmentModal.style.display = "none";
+                        } else {
+                            btnToShowShipmentModal.style.display = "block";
+                        }
+                    }
+                    //populateCargoNames(the_id);
+                    populateLoadingPortDdl();
+                });
+        }
+
+        function inspectionPage(the_id) {
+            var replaceID = 'rfiInspectionRoot';
+            var inspectionUrl = '/Partial/RFIEditInspection?id=' + the_id;
+            //alert(inspectionUrl);
+            fetch(inspectionUrl)
+                .then((response) => {
+                    //alert("sort working");
+                    return response.text();
+                })
+                .then((result) => {
+                    cargos = []; cargoRN = 0;
+                    document.getElementById(replaceID).innerHTML = result;
+
+                    $("#uploader").pluploadQueue({
+                        // General settings
+                        runtimes: 'html5,flash,silverlight,html4',
+                        url: "/Tasks/MyTasks?handler=FileUpload",
+
+                        chunk_size: '5mb',
+                        rename: true,
+                        dragdrop: true,
+
+                        headers: {
+                            "XSRF-TOKEN": $('input[name="__RequestVerificationToken"]').val()
+                        },
+
+                        multipart_params: {
+                            rfiDetailsId: $("#RFIDetails_Id").val(),
+                            shipmentId: $("#currentShipmentId").val()
+                        },
+
+                        filters: {
+                            // Maximum file size
+                            max_file_size: '10mb',
+                            // Specify what files to browse for
+                            mime_types: [
+                                { title: "Image files", extensions: "jpg,gif,png" },
+                                { title: "PDF files", extensions: "pdf" },
+                                { title: "Zip files", extensions: "zip" },
+                                { title: "Exccel files", extensions: "xlsx" },
+                                { title: "Word files", extensions: "docx" }
+                            ]
+                        },
+
+                        // Resize images on clientside if we can
+                        resize: {
+                            width: 200,
+                            height: 200,
+                            quality: 90,
+                            crop: true // crop to exact dimensions
+                        },
+
+
+                        // Flash settings
+                        flash_swf_url: '/@ThemeColour/assets/plugins/plupload/js/Moxie.swf',
+
+                        // Silverlight settings
+                        silverlight_xap_url: '/@ThemeColour/assets/plugins/plupload/js/Moxie.xap'
+                    });
+                    var btnToShowShipmentModal = document.getElementById("btnToShowShipmentModal");
+                    if (btnToShowShipmentModal) {
+                        if (document.getElementById("shipmentRow")) {
+                            btnToShowShipmentModal.style.display = "none";
+                        } else {
+                            btnToShowShipmentModal.style.display = "block";
+                        }
+                    }
+                    //populateCargoNames(the_id);
+                    populateLoadingPortDdl();
+                });
+
+            
+            var selectedShipmentDdlUrl = '/Tasks/MyTasks?handler=Items&rfiId=' + the_id;
+            $.get(selectedShipmentDdlUrl, function(data, status) {
+                //alert("Data: " + data + "\nStatus: " + status);
+                if (status == "success") {
+                    allCrgItems = JSON.parse(data.allCargoTypes);
+                    //console.log("allCrgItems value: ");
+                    //console.log(allCrgItems);
+                }
+                var newCargoDdl = '';
+                if (allCrgItems.length > 0) {
+                    $.each(allCrgItems, function(index, value) {
+                        newCargoDdl += '<option value="' + value.SplitShipmentItemId + '">' + value.Name + ' - ' + value.HSCode + '</option>';
+                    });
+                    //$cargodropdown = $('#cargoNameIA');
+                    //document.getElementById("cargoNameIA").innerHTML = '<option value=""> Choose a cargo type </option>' + newCargoDdl;
+                    //$.each(allCrgItems, function () {
+                    //    $cargodropdown.append($("<option />").val(this.SplitShipmentItemId).text(this.Name + ' - ' + this.HsCode));
+                    //});
+                }
+                //$('#cargoNameIA').empty();
+
+                (function($) {
+                    "use strict";
+                    var Address = function(options) {
+                        this.init('address', options, Address.defaults);
+                    };
+
+                    //inherit from Abstract input
+                    $.fn.editableutils.inherit(Address, $.fn.editabletypes.abstractinput);
+
+                    $.extend(Address.prototype, {
+
+                        render: function() {
+                            this.$input = this.$tpl.find('input');
+                        },
+
+
+                        value2html: function(value, element) {
+                            if (!value) {
+                                $(element).empty();
+                                return;
+                            }
+                            var html = $('<div>').text(value.city).html() + ', ' + $('<div>').text(value.street).html() + ' st., bld. ' + $('<div>').text(value.building).html();
+                            $(element).html(html);
+                        },
+
+
+                        html2value: function(html) {
+
+                            return null;
+                        },
+
+
+                        value2str: function(value) {
+                            var str = '';
+                            if (value) {
+                                for (var k in value) {
+                                    str = str + k + ':' + value[k] + ';';
+                                }
+                            }
+                            return str;
+                        },
+
+
+                        str2value: function(str) {
+
+                            return str;
+                        },
+
+
+                        value2input: function(value) {
+                            if (!value) {
+                                return;
+                            }
+
+                            $('#cargoDestinationCountry').val(value.destinationCountryID);
+                            $('#cargoDischargeTerminal').val(value.dischargeTerminalID);
+                            $('#cargoExportTerminal').val(value.exportTerminalID);
+                            this.$input.filter('[name="billOfLadingDate"]').val(value.billOfLadingDate);
+                            $('#cargoNameIA').val(value.name);
+                            this.$input.filter('[name="description"]').val(value.description);
+                            this.$input.filter('[name="unitPrice"]').val(value.unitPrice);
+                            this.$input.filter('[name="quantity"]').val(value.quantity);
+                            $('#cargoQualityP').val(value.quality);
+                            this.$input.filter('[name="qualityDescription"]').val(value.qualityDescription);
+                            this.$input.filter('[name="grossWeight"]').val(value.grossWeight);
+                            this.$input.filter('[name="netWeight"]').val(value.netWeight);
+                            this.$input.filter('[name="MeasurementUnit"]').val(value.MeasurementUnit);
+                        },
+
+
+                        input2value: function() {
+                            return {
+                                //name: this.$input.filter('[name="name"]').val(),
+                                //name: $('#cargoNameIA').val(),
+                                exportTerminalID: $('#cargoExportTerminal').val(),
+                                destinationCountryID: $('#cargoDestinationCountry').val(),
+                                dischargeTerminalID: $('#cargoDischargeTerminal').val(),
+                                billOfLadingDate: this.$input.filter('[name="billOfLadingDate"]').val(),
+                                name: $('#cargoNameIA').val(),
+                                description: this.$input.filter('[name="description"]').val(),
+                                unitPrice: this.$input.filter('[name="unitPrice"]').val(),
+                                quantity: this.$input.filter('[name="quantity"]').val(),
+                                quality: $('#cargoQualityP').val(),
+                                qualityDescription: this.$input.filter('[name="qualityDescription"]').val(),
+                                grossWeight: this.$input.filter('[name="grossWeight"]').val(),
+                                netWeight: this.$input.filter('[name="netWeight"]').val(),
+                                MeasurementUnit: this.$input.filter('[name="MeasurementUnit"]').val()
+                            };
+                        },
+
+
+                        activate: function() {
+                            this.$input.filter('[name="name"]').focus();
+                        },
+
+
+                        autosubmit: function() {
+                            this.$input.keydown(function(e) {
+                                if (e.which === 13) {
+                                    $(this).closest('form').submit();
+                                }
+                            });
+                        }
+                    });
+                    var _tpl =
+                        '<div class="editable-address"><label><span>Export Terminal: </span><select id="cargoExportTerminal" name="cargoExportTerminal" class="input-mini"><option value=""> Choose the export terminal/port </option>' + ExportTerminalDdl + '</select></label></div>' +
+                        '<div class="editable-address"><label><span>Destination Country: </span><select id="cargoDestinationCountry" name="cargoDestinationCountry" class="input-mini" onchange="OnCountryDdlChange()"><option value=""> Choose a country </option>' + CountryDdl + '</select></label></div>' +
+                        '<div class="editable-address"><label><span>Discharge Terminal: </span><select id="cargoDischargeTerminal" name="cargoDischargeTerminal" class="input-mini"><option value=""> Choose terminal/port of discharge </option>' + DichargeTerminalDdl + '</select></label></div>' +
+                        '<div class="editable-address"><label><span>Bill Of Lading Date: </span><input type="date" name="billOfLadingDate" class="input-mini"></label></div>' +
+                        '<div class="editable-address"><label><span>Name: </span><select id="cargoNameIA" name="quality" class="input-mini" onchange="OnCargoTypeDdlChange()"><option value=""> Choose a cargo type </option>' + newCargoDdl + '</select></label></div>' +
+                        //'<div class="editable-address"><label><span>Name: </span><input type="text" id="cargoNameIA" name="quality" class="input-mini"></label></div>' +
+                        '<div class="editable-address"><label><span>Description: </span><input type="text" name="description" class="input-small"></label></div>' +
+                        //'<div class="editable-address"><label><span>Unit Price: </span><input type="text" name="unitPrice" class="input-small"></label></div>' +
+                        '<div class="editable-address"><label><span>Quantity: </span><input id="cargoQuantityR" type="number" step="0.01" name="quantity" class="input-mini"></label></div>' +
+                        '<div class="editable-address"><label><span>Quality: </span><select id="cargoQualityP" name="quality" class="input-mini"><option value=""> Choose a quality grade value </option>' + QualityDdl + '</select></label></div>' +
+                        '<div class="editable-address"><label><span>Quality Description: </span><input type="text" name="qualityDescription" class="input-mini"></label></div>' +
+                        '<div class="editable-address"><label><span>Gross Weight: </span><input type="number" step="0.01" name="grossWeight" class="input-mini"></label></div>' +
+                        '<div class="editable-address"><label><span>Net Weight: </span><input type="number" step="0.01" name="netWeight" class="input-mini"></label></div>' +
+                        '<div class="editable-address"><label><span>Measurement Unit: </span><input type="text" name="MeasurementUnit" class="input-mini"></label></div>';
+                    console.log(QualityDdl);
+                    console.log(CargoTypesDdl);
+                    Address.defaults = $.extend({}, $.fn.editabletypes.abstractinput.defaults, {
+                        tpl: _tpl,
+
+                        inputclass: ''
+                    });
+                    $.fn.editabletypes.address = Address;
+                }(window.jQuery));
+
+
+
+                $('#addCargos').editable({
+                    // url: '/post',
+                    value: {
+                        name: "",
+                        description: "",
+                        //unitPrice: "",
+                        quantity: "",
+                        quality: "",
+                        qualityDescription: "",
+                        grossWeight: "",
+                        netWeight: "",
+                        MeasurementUnit: ""
+                    },
+                    validate: function(value) {
+                        if (value.name == '') return 'cargo name is required!';
+                        if (value.description == '') return 'description is required!';
+                        //if (value.unitPrice == '') return 'unitPrice is required!';
+                        if (value.quantity == '') return 'quantity is required!';
+                        //if (value.quantity > maxCargoQuantity) return 'quantity is above actual cargo quantity ';
+                        var re = new RegExp("^[1-9]\d*(\.\d+)?$");
+                        //if (isNaN(value.unitPrice)) return 'unit price must be a number or decimal';
+                        if (isNaN(value.quantity)) return 'quantity must be a number or decimal';
+                        if (isNaN(value.grossWeight)) return 'gross weight must be a number or decimal';
+                        if (isNaN(value.netWeight)) return 'net weight must be a number or decimal';
+                    },
+                    display: function(value) {
+                        if (!value || value.name.length < 1 || value.description.length < 1 || /*value.unitPrice.length < 1 ||*/ value.quantity.length < 1) {
+                            //$(this).empty();
+                            if (cargos.length > 0) {
+                                document.getElementById('saveShipmentbtn').removeAttribute('disabled');
+                            } else {
+                                document.getElementById('saveShipmentbtn').setAttribute('disabled', 'disabled');
+                            }
+                            return;
+                        }
+                        cargoRN++;
+                        value.genRowId = cargoRN;
+                        value.cargoTypeId = value.name;
+                        var filteredCTVals = allCrgItems.filter(x => x.SplitShipmentItemId == value.name);
+                        value.name = filteredCTVals[0].Name; //alert("cargo name" + value.name);
+                        value.hsCode = filteredCTVals[0].HSCode; //alert("cargo hsCode" + value.hsCode);
+                        //maxCargoQuantity = parseFloat(maxCargoQuantity) - parseFloat(value.quantity);
+                        //console.log('maxCargoQuantity: ' + maxCargoQuantity);
+                        var cargo = value;
+                        cargo.SplitShipmentItemId = value.cargoTypeId;
+                        cargo.cargoTypeId = null;
+                        console.log(value);
+                        cargos.push(cargo); var netShipmentWeight = 0; var grossShipmentWeight = 0; var cargoShipQty = 0;
+                        $.each(cargos, function(index, valueItem) {
+                            console.log(valueItem);
+                            netShipmentWeight += parseInt(valueItem.netWeight);
+                            grossShipmentWeight += parseInt(valueItem.grossWeight);
+                            cargoShipQty += parseInt(valueItem.quantity);
+                        });
+                        $('#netWeight_InspectionDets').val(netShipmentWeight);
+                        $('#grossWeight_InspectionDets').val(grossShipmentWeight);
+                        $('#totalQuantity_InspectionDets').val(cargoShipQty);
+                        if (cargos.length > 0) {
+                            document.getElementById('saveShipmentbtn').removeAttribute('disabled');
+                        } else {
+                            document.getElementById('saveShipmentbtn').setAttribute('disabled', 'disabled');
+                        }
+                        //alert(cargos[0].name);
+                        var html = '<tr><input type="hidden" name="genIdNo" value="' + cargoRN + '"/><td name="cname">' + value.name + '</td><td name="cdescription">' + value.description + '</td><td name="cunitPrice">' + value.unitPrice +
+                            '</td><td name="cquantity">' + value.quantity + '</td><td name="cquality">' + value.quality + '</td><td name="cqualityDescription">' + value.qualityDescription +
+                            '</td><td name="cgrossWeight">' + value.grossWeight + '</td><td name="cnetWeight">' + value.netWeight + '</td><td><button type="button" style="border-radius:5px" class="btn btn-danger" onclick="deleteCargo(this)">x</button></td></tr>';
+                        $('#cargoBody').append(html);
+                    }
+                });
+            });
+        }
+
+        function CheckAllBoxes() {
+            document.getElementsByName("assignCheckbox").forEach((value, index, ar) => {
+                value.checked = true;
+            });
+        }
+
+        function AssignToSelectedUser() {
+            var allTaskIds = [];
+            var inspectionOfficer = document.getElementById('ioUsersField').value;
+            document.getElementsByName("assignCheckbox").forEach((value, index, ar) => {
+                if (value.checked === true) {
+                    allTaskIds.push(value.getAttribute('id'));
+                }
+            });
+            $.ajax({
+                type: "POST",
+                url: "/Tasks/AssignTask?handler=AssignTasks",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                "data": { rfidIds: allTaskIds, assignedUserId: inspectionOfficer },
+                beforeSend: function(xhr) {
+                    xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+                }
+            })
+                .done(function(response) {
+                    document.getElementById('dialog').innerHTML = 'Task Assigned Successfully';
+                })
+                .fail(function(response) {
+                    document.getElementById('dialog').innerHTML = response.responseText + '<p style="text-align:center">--> Contact CBN with a screenshot of the error above. If there isnt any error above, kindly reload your page and try again. <--</p>';
+                })
+                .always(function() {
+                    $("#dialog").dialog("open");
+                });
+        }
+
+        function resendLink(id) {
+            var urlString = '/Tasks/MyTasks?handler=ResendRegistrationLink&rfiID=' + id;
+            fetch(urlString)
+                .then((response) => {
+                    //alert("sort working");
+                    return response.text();
+                })
+                .then((result) => {
+                    console.log(result);
+                    document.getElementById('dialog').innerHTML = result;
+                    $("#dialog").dialog("open");
+                });
+        }
+
+        function resendLink(id, type) {
+            var urlString = '/Tasks/MyTasks?handler=ResendRegistrationLink&rfiID=' + id + '&type=' + type;
+            fetch(urlString)
+                .then((response) => {
+                    //alert("sort working");
+                    return response.text();
+                })
+                .then((result) => {
+                    console.log(result);
+                    document.getElementById('dialog').innerHTML = result;
+                    $("#dialog").dialog("open");
+                });
+        }
+
+        function fetchCorrespondingUsers(me) {
+            replaceID = 'workflowEscalationUsers';
+            var workfowUrl = (me.value === "ESCALATION") ? '/Partial/RFIWorkflow?handler=EscalationUsers' : '/Partial/RFIWorkflow?handler=DeEscalationUsers';
+            $("#" + replaceID).empty();
+            //alert(detailsUrl);
+            fetch(workfowUrl)
+                .then((response) => {
+                    //alert("sort working");
+                    return response.json();
+                })
+                .then((result) => {
+                    console.log(result);
+                    //var allOptions = '<option></option>';
+                    var selectElement = document.getElementById(replaceID);
+                    var option = document.createElement("option");
+                    option.text = "";
+                    option.value = null;
+                    selectElement.appendChild(option);
+                    for (var i = 0; i < result.length; i++) {
+                        var option = document.createElement("option");
+                        option.text = result[i].name;
+                        option.value = result[i].id;
+                        selectElement.appendChild(option);
+                        //allOptions = allOptions + '<option value="' + result.escalationUsers[i].id + '">' + result.escalationUsers[i].name + '</option>'
+                    }
+                });
+        }
+
+        function fetchCorrespondingUsersForDM(me) {
+            replaceID = 'workflowEscalationUsers';
+            var workfowUrl = (me.value === "ESCALATION") ? '/Partial/RFIWorkflow?handler=EscalationUsers' : '/Partial/RFIWorkflow?handler=DeEscalationUsersForDM';
+            $("#" + replaceID).empty();
+            //alert(detailsUrl);
+            fetch(workfowUrl)
+                .then((response) => {
+                    //alert("sort working");
+                    return response.json();
+                })
+                .then((result) => {
+                    console.log(result);
+                    var selectElement = document.getElementById(replaceID);
+                    var option = document.createElement("option");
+                    option.text = "";
+                    option.value = null;
+                    selectElement.appendChild(option);
+                    if(me.value === "ESCALATION"){
+                        for (var i = 0; i < result.length; i++) {
+                            var option = document.createElement("option");
+                            option.text = result[i].name;
+                            option.value = result[i].id;
+                            selectElement.appendChild(option);
+                        }
+                    }else{
+                        // Create an optgroup element
+                        var optgroup1 = document.createElement("OPTGROUP");
+                        var optgroup2 = document.createElement("OPTGROUP");
+                        // Set the label attribute of the optgroup element
+                        optgroup1.setAttribute("label", "Documentation Officers");
+                        optgroup2.setAttribute("label", "Inspection Managers");
+                        for (var i = 0; i < result.docO.length; i++) {
+                            var option = document.createElement("option");
+                            option.text = result.docO[i].name;
+                            option.value = result.docO[i].id;
+                            optgroup1.appendChild(option);
+                        }
+                        for (var i = 0; i < result.insM.length; i++) {
+                            var option = document.createElement("option");
+                            option.text = result.insM[i].name;
+                            option.value = result.insM[i].id;
+                            optgroup2.appendChild(option);
+                        }
+                        selectElement.appendChild(optgroup1);
+                        selectElement.appendChild(optgroup2);
+                    }
+                });
+        }
+
+        function post2taskflow(jsonData, urlToUse) {
+            $.ajax({
+                type: "POST",
+                url: urlToUse,
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                "data": JSON.stringify(jsonData),
+                beforeSend: function(xhr) {
+                    xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+                }
+            })
+                .done(function(response) {
+                    document.getElementById('dialog').innerHTML = response;
+                    $("#cd-timeline").append('<div class="cd-timeline-block"><div class="cd-timeline-img cd-danger"><i class="fa fa-map-marker"></i></div><div class="cd-timeline-content"><h2>' +
+                        jsonData.subject + '</h2 ><p>' + jsonData.message + '</p><span class="cd-date">' + new Date().toUTCString() + '</span></div></div>');
+                })
+                .fail(function(response) {
+                    document.getElementById('dialog').innerHTML = response.responseText + '<p style="text-align:center">--> Contact CBN with a screenshot of the error above. If there isnt any error above, kindly reload your page and try again. <--</p>';
+                })
+                .always(function() {
+                    $("#dialog").dialog("open");
+                });
+        }
+
+        function updateTRMSStatus() {
+            var jsonData = { rfidId: $('#RFIDetails_Id').val() };
+            var urlToUse = "/Partial/RFIWorkflow?handler=UpdateTRMSStatus";
+            
+            $.ajax({
+                type: "POST",
+                url: urlToUse,
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                "data": JSON.stringify(jsonData),
+                beforeSend: function (xhr) {
+                    xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+                }
+            })
+                .done(function (response) {
+                    document.getElementById('dialog').innerHTML = response;                    
+                })
+                .fail(function (response) {
+                    document.getElementById('dialog').innerHTML = response.responseText + '<p style="text-align:center">--> Contact CBN with a screenshot of the error above. If there isnt any error above, kindly reload your page and try again. <--</p>';
+                })
+                .always(function () {
+                    $("#dialog").dialog("open");
+                });
+        }
+
+        function submitTaskAction(actionType) {
+            var jsonData = { rfidId: $('#RFIDetails_Id').val(), assignedUserId: $('#workflowEscalationUsers').val(), subject: $('#workflowSubject').val(), message: $('#workflowMessage').val(), movementType: "" };
+            var urlToUse = "/Partial/RFIWorkflow?handler=MoveTask";
+            if (actionType === 'inspection_agent') {
+                var question = 'Is this the last shipment for this RFI?';
+                confirmation(question)
+                    .then(function(answer) {
+                        if (answer) {
+                            jsonData = { rfidId: $('#RFIDetails_Id').val(), assignedUserId: $('#workflowEscalationUsers').val(), subject: $('#workflowSubject').val(), message: $('#workflowMessage').val(), movementType: "LAST_SHIPMENT" };
+                            post2taskflow(jsonData, urlToUse);
+                            //alert("true");
+                        } else {
+                            jsonData = { rfidId: $('#RFIDetails_Id').val(), assignedUserId: $('#workflowEscalationUsers').val(), subject: $('#workflowSubject').val(), message: $('#workflowMessage').val(), movementType: "NOT_LAST_SHIPMENT" };
+                            post2taskflow(jsonData, urlToUse);
+                            //alert("false");
+                        }
+                    });
+                //var r = confirm("Is this the last shipment for this RFI");
+                //if (r == true) {
+                //    jsonData = { rfidId: $('#RFIDetails_Id').val(), assignedUserId: $('#workflowEscalationUsers').val(), subject: $('#workflowSubject').val(), message: $('#workflowMessage').val(), movementType: "LAST_SHIPMENT" };
+                //} else {
+                //    jsonData = { rfidId: $('#RFIDetails_Id').val(), assignedUserId: $('#workflowEscalationUsers').val(), subject: $('#workflowSubject').val(), message: $('#workflowMessage').val(), movementType: "NOT_LAST_SHIPMENT" };
+                //}
+            }
+
+            else if (actionType === 'SendToDocumentation') {
+                jsonData = { rfidId: $('#RFIDetails_Id').val(), assignedUserId: null, subject: "INSPECTION CONCLUDED", message: $('#msgToDocTeam').val(), movementType: "INSPECTION2DOCUMENTATION" };
+                urlToUse = "/Partial/RFIWorkflow?handler=MoveTask";
+                post2taskflow(jsonData, urlToUse);
+            }
+            else {
+                //jsonData = { rfidId: $('#RFIDetails_Id').val(), assignedUserId: null, subject: $('#workflowSubject').val(), message: $('#workflowMessage').val(), movementType: "" };
+                jsonData = { rfidId: $('#RFIDetails_Id').val(), assignedUserId: $('#workflowEscalationUsers').val(), subject: $('#workflowSubject').val(), message: $('#workflowMessage').val(), movementType: "" };
+                urlToUse = "/Partial/RFIWorkflow?handler=MoveTask";
+                post2taskflow(jsonData, urlToUse);
+            }
+
+        }
+
+        function closeTaskflow() {
+            var jsonData = { rfidId: $('#RFIDetails_Id').val(), status: $("#closeTaskOption").val(), remarks: $('#closeTaskRemarks').val(), rejectionReasonCode: $('#rejectionReason1').val() };
+            $.ajax({
+                type: "POST",
+                url: "/Partial/RFIWorkflow?handler=CloseTasks",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                "data": JSON.stringify(jsonData),
+                beforeSend: function(xhr) {
+                    xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+                }
+            })
+                .done(function(response) {
+                    console.log(response);
+                    document.getElementById('dialog').innerHTML = response;
+                })
+                .fail(function(response) {
+                    document.getElementById('dialog').innerHTML = response.responseText + '<p style="text-align:center">--> Contact CBN with a screenshot of the error above. If there isnt any error above, kindly reload your page and try again. <--</p>';
+                })
+                .always(function() {
+                    $("#dialog").dialog("open");
+                });
+        }
+
+        function closeTaskflowOil() {
+            var jsonData = { rfidId: $('#RFIDetails_Id').val(), status: $("#closeTaskOption").val(), remarks: $('#closeTaskRemarks').val(), rejectionReasonCode: $('#rejectionReason1').val() };
+            $.ajax({
+                type: "POST",
+                url: "/Partial/RFIWorkflow?handler=CloseTasks",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                "data": JSON.stringify(jsonData),
+                beforeSend: function(xhr) {
+                    xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+                }
+            })
+                .done(function(response) {
+                    document.getElementById('dialog').innerHTML = 'Remarks Saved, you will be redirected to the PCI page, where PCI will be generated and sent';
+                    var shptId = $("#thisShipmentId").val();
+                    var pciUrl = '/PCI?id=' + shptId;
+                    setTimeout(function () { window.location.href = pciUrl; }, 5000);
+                })
+                .fail(function(response) {
+                    document.getElementById('dialog').innerHTML = response.responseText + '<p style="text-align:center">--> Contact CBN with a screenshot of the error above. If there isnt any error above, kindly reload your page and try again. <--</p>';
+                })
+                .always(function() {
+                    $("#dialog").dialog("open");
+                });
+        }
+
+        function rejectTaskAction() {
+            var jsonData = { rfidId: $('#RFIDetails_Id').val(), status: "REJECTED", remarks: $('#workflowMessage').val() };
+            $.ajax({
+                type: "POST",
+                url: "/Partial/RFIWorkflow?handler=RejectTasks",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                "data": JSON.stringify(jsonData),
+                beforeSend: function(xhr) {
+                    xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+                }
+            })
+                .done(function(response) {
+                    document.getElementById('dialog').innerHTML = 'Task Rejected Successfully';
+                })
+                .fail(function(response) {
+                    document.getElementById('dialog').innerHTML = response.responseText + '<p style="text-align:center">--> Contact CBN with a screenshot of the error above. If there isnt any error above, kindly reload your page and try again. <--</p>';
+                })
+                .always(function() {
+                    $("#dialog").dialog("open");
+                });
+        }
+
+        function returnNXPFormToExporterAction() {
+            var jsonData = { rfidId: $('#RFIDetails_Id').val(), shipmentId: $('#thisShipmentId').val(), rejectionReasonCode: $('#rejectionReason').val(), noteToExporter: $('#noteToExporter').val() };
+            $.ajax({
+                type: "POST",
+                url: "/Partial/RFIWorkflow?handler=ReturnNXPFormToExporter",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                "data": JSON.stringify(jsonData),
+                beforeSend: function(xhr) {
+                    xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+                }
+            })
+                .done(function(response) {
+                    document.getElementById('dialog').innerHTML = 'NXP Form Returned To Exporter Successfully';
+                })
+                .fail(function(response) {
+                    //document.getElementById('dialog').innerHTML = 'NXP Form Returned To Exporter Successfully';
+                    document.getElementById('dialog').innerHTML = response.responseText + '<p style="text-align:center">--> Contact CBN with a screenshot of the error above. If there isnt any error above, kindly reload your page and try again. <--</p>';
+                })
+                .always(function() {
+                    $("#dialog").dialog("open");
+                });
+        }
+
+        function RemoveAttachment(thisone) {
+            var id = $(thisone).siblings("[name=seQ_ID]").attr("value");
+            var r = confirm("Are you sure you want to save these Inspection Details?");
+            if (r == true) {
+                $.ajax({
+                    type: "POST",
+                    url: "/Partial/RFIEditInspection?handler=DeleteAttachment",
+                    beforeSend: function(xhr) {
+                        xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+                    },
+                    data: JSON.stringify({
+                        AttachmentId: id
+                    }),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function(response) {
+                        //alert(response);
+                        //console.log(response);
+                        if (response.message == 'Success') {
+                            $(thisone).parent().remove();
+                        }
+                    },
+                    error: function(response) {
+                        alert(response + " error");
+                    },
+                    failure: function(response) {
+                        alert(response + " failed");
+                    }
+                });
+            } else {
+                alert("Action Canceled!");
+            }
+        }
+
+        function RemoveContainerDetails(thisone) {
+            var id = $(thisone).siblings("[name=shipmentContainerId]").attr("value");
+            var r = confirm("Are you sure you want to remove this container Details?");
+            if (r == true) {
+                $.ajax({
+                    type: "POST",
+                    url: "/Partial/RFIEditInspection?handler=DeleteContainer",
+                    beforeSend: function(xhr) {
+                        xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+                    },
+                    data: JSON.stringify({
+                        ContainerId: id
+                    }),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function(response) {
+                        //alert(response);
+                        //console.log(response);
+                        if (response.message == 'Success') {
+                            $(thisone).parent().remove();
+                        }
+                    },
+                    error: function(response) {
+                        alert(response + " error");
+                    },
+                    failure: function(response) {
+                        alert(response + " failed");
+                    }
+                });
+            } else {
+                alert("Action Canceled!");
+            }
+        }
+
+        function toggleSearchBoxesForColumns() {
+            var checkBox = document.getElementById("searchToggle");
+            var tfootElement = $('#pagecontentDT tfoot');
+            if (checkBox.checked == true) {
+                tfootElement.removeClass('hidden');
+            } else {
+                tfootElement.addClass('hidden');
+            }
+        }
+
+        Date.prototype.withoutTime = function() {
+            var d = new Date(this);
+            d.setHours(0, 0, 0, 0);
+            return d;
+        }
+
+        function OnCargoTypeDdlChange() {
+            //var ctypeVal = document.getElementById("cargoNameIA").value;
+            //if (ctypeVal != "") {
+            //    var qFetchUrl = '/Partial/RFIEditInspection?handler=QualityGrades&cargoType=' + ctypeVal;
+            //    $.get(qFetchUrl, function(data, status) {
+            //        console.log("Data: " + data + "\nStatus: " + status);
+            //        allItems = data;
+            //        console.log(allItems);
+            //        QualityDdl = '<option value="">Choose a quality grade value </option>';
+            //        $.each(allItems, function(index, value) {
+            //            QualityDdl += '<option value="' + value + '">' + value + '</option>';
+            //        });
+            //        $("#cargoQualityP").html(QualityDdl);
+            //    });
+            //}
+            
+            var shipmntId = document.getElementById("currentShipmentId").value;
+            var ctypeVal = document.getElementById("cargoNameIA").value;
+            var nxpVal = document.getElementById("nxpNumber").innerHTML.trim();
+            var qFetchUrl = '/Partial/RFIEditInspection?handler=GetRemainingQuantity&splitShipmentId=' + ctypeVal + '&nxpNumber=' + nxpVal;
+            
+            $.get(qFetchUrl, function(data, status) {
+                console.log("Data: " + data + "\nStatus: " + status); 
+                var newQuantityUpperLimit = data;
+                document.getElementById("cargoQuantityR").max = newQuantityUpperLimit;
+            });
+
+            //var shipmntId = document.getElementById("currentShipmentId").value;
+            //var ctypeVal = document.getElementById("cargoNameIA").value;
+            //var matchingCTItem = allCrgItems.find(obj => {return obj.SplitShipmentItemId == ctypeVal});
+            //var newQuantityUpperLimit = matchingCTItem.Quantity;
+            //document.getElementById("cargoQuantityR").max = newQuantityUpperLimit;
+        }
+
+        function OnCountryDdlChange() {
+            var cDCVal = document.getElementById("cargoDestinationCountry").value;
+            if (cDCVal != "") {
+                var qFetchUrl = '?handler=TerminalsInSelectedCountry&countryID=' + cDCVal;
+                $.get(qFetchUrl, function(data, status) {
+                    //console.log("Data: " + data + "\nStatus: " + status);
+                    allDTItems = data;
+                    //console.log(allDTItems);
+                    DichargeTerminalDdl = '<option value=""> Choose terminal or port of discharge </option>';
+                    $.each(allDTItems, function(index, value) {
+                        DichargeTerminalDdl += '<option value="' + value.id + '">' + value.name + '</option>';
+                    });
+                    $("#cargoDischargeTerminal").html(DichargeTerminalDdl);
+                });
+            }
+        }
+
+        $(document).ready(function() {
+
+            var url = window.location.href;
+            var detailsQueryIndex = url.indexOf('?details=');
+            //alert(detailsQueryIndex);
+            if (detailsQueryIndex !== -1) {
+                var detailsParam = url.substring(url.indexOf('?details=') + 9);
+                //alert(detailsParam);
+                if (detailsParam !== null && detailsParam.length > 0) {
+                    populateTabPages(detailsParam);
+                }
+            }
+            cargos = [];
+            $('.createShipmentModal').appendTo("body");
+            $('.showShpmntDetailsModal').appendTo("body");
+            $("[name=country_InspectionDets]").change(function() {
+                var destTerminalDDL = $("[name=destinationPort_InspectionDets]");
+                var thisvalue = $(this).val();
+                $.get('?handler=TerminalsInSelectedCountry&countryID=' + thisvalue).done(function(response) {
+                    //alert(response[0].name);
+                    destTerminalDDL.empty(); //remove all child nodes
+                    $.each(response, function(i, terminal) {
+                        var terminalOption = '<option value=' + terminal.id + '>' + terminal.name + '</option>';
+                        var newOption = $(terminalOption);
+                        destTerminalDDL.append(newOption);
+                        destTerminalDDL.trigger("chosen:updated");
+                    });
+                });
+            });
+
+            // var pageError = @ViewData["Error"];
+            // if (pageError.trim()) {
+            //    alert(pageError );
+            //}
+
+            //inspectionPage('');
+            //workflowPage('');
+            var myDatatableAPI = BuildDatatable();
+            myDatatableAPI.draw();
+
+            $(".dataTables_filter input").unbind().bind("input", function(e) {
+                if (this.value.length >= 3 || e.keyCode == 13) {
+                    myDatatableAPI.search(this.value).draw();
+                }
+                if (this.value == "") {
+                    myDatatableAPI.search("").draw();
+                }
+                return;
+            });
+
+            $('#pagecontentDT tfoot th').each(function() {
+                var title = $(this).text();
+                tdWidth = $(this).width();
+                tdWidth = tdWidth + tdWidth / 2;
+                var textBox;
+                if (title.toLowerCase().indexOf("time") != -1 || title.toLowerCase().indexOf("date") != -1) {
+                    textBox = $('<input type="text" placeholder="Search ' + title + '" readonly />');
+                } else {
+                    textBox = $('<input type="text" placeholder="Search ' + title + '" />');
+                }
+                textBox.width(tdWidth);
+                $(this).html(textBox);
+            });
+
+            myDatatableAPI.columns().every(function() {
+                var that = this;
+
+                $('input', this.footer()).on('keydown', function(ev) {
+                    if (ev.keyCode == 13 && that.search() !== this.value) {
+                        that
+                            .search(this.value)
+                            .draw();
+                    }
+                });
+            });
+
+            $('#pagecontentDT tfoot').addClass('hidden');
+
+            //var selected = $("#piaTaskTypeSpan input[type='radio']:checked");
+            if($('#piaTaskTypeSpan input[type="radio"]').length > 0){
+                $('#piaTaskTypeSpan input[type="radio"]').click(function () {
+                    //if ($(this).is(':checked')) {
+                    //alert($(this).val());
+                    if ($(this).val() == "allpiaTask") {
+                        myDatatableAPI.columns(4)
+                            .search('')
+                            .draw();
+                    }
+                    else {
+                        var filterRFIStatusVal = $(this).val();
+                        myDatatableAPI.columns(4)
+                            .search(filterRFIStatusVal)
+                            .draw();
+                    }
+                    //}
+                });
+            }
+
+            var ShipmentDdlUrl = '/Tasks/MyTasks?handler=Items';
+            $.get(ShipmentDdlUrl, function(data, status) {
+                //alert("Data: " + data + "\nStatus: " + status);
+                if (status == "success") {
+                    allItems = JSON.parse(data.qualityGrades);
+                    allCTItems = JSON.parse(data.allCargoTypes);
+                    allETItems = JSON.parse(data.allExportTerminals);
+                    allCountries = JSON.parse(data.allCountries);
+                    allDTItems = JSON.parse(data.allDischargeTerminals);
+                }
+
+                //console.log(allItems); console.log(allCTItems); console.log(allETItems); console.log(allCountries); console.log(allDTItems);
+                $.each(allItems, function(index, value) {
+                    QualityDdl += '<option value="' + value + '">' + value + '</option>';
+                });
+                $.each(allETItems, function(index, value) {
+                    ExportTerminalDdl += '<option value="' + value.Id + '">' + value.Name + '</option>';
+                });
+                $.each(allCountries, function(index, value) {
+                    CountryDdl += '<option value="' + value.ID + '">' + value.Name + '</option>';
+                });
+                $.each(allDTItems, function(index, value) {
+                    DichargeTerminalDdl += '<option value="' + value.Id + '">' + value.Name + '</option>';
+                });
+                if (allCTItems.length > 0) {
+                    $.each(allCTItems, function(index, value) {
+                        CargoTypesDdl += '<option value="' + value.SplitShipmentItemId + '">' + value.Name + ' - ' + value.HsCode + '</option>';
+                    });
+                }
+
+                //console.log(allItems); console.log(allCTItems); console.log(allETItems); console.log(allCountries); console.log(allDTItems);
+
+                
+            });
+        });
+                
+        function showShipmentDetailsModal(rfiId, reportType) {
+            $.get('/Partial/GetShipments?rfiId=' + rfiId + '&sType=' + reportType).done(function (response) {
+                console.log(response);
+                $("#tableOfShipments").html(response);
+                $('.showShpmntDetailsModal').modal('show');
+            });
+        }
+
+        function updateTRMSNXPStatus(){
+            var UpdateTRMSNXPStatusUrl = '/Tasks/MyTasks?handler=UpdateTRMSNXPStatus';
+            $.get(UpdateTRMSNXPStatusUrl, function(data, status) {
+                var myDatatableAPI = BuildDatatable();
+                myDatatableAPI.clear().draw();
+            });
+        }
+
+        function BuildDatatable() {
+            var queryField = 'all';
+            var url = window.location.href;
+            var tableUrl = "";
+            if (url.indexOf('?' + queryField + '=' + 'yes') != -1)
+                tableUrl = "/Tasks/MyTasks?handler=AllDTResponse";
+            else if (url.indexOf('?' + queryField + '=' + 'allperinstitution') != -1)
+                tableUrl = "/Tasks/MyTasks?handler=AllPerInstitutionDTResponse";
+            else if (url.indexOf('?' + queryField + '=' + 'Unregistered') != -1)
+                tableUrl = "/Tasks/MyTasks?handler=UnregisteredDTResponse";
+            else if (url.indexOf('?' + queryField + '=' + 'NakedRFILink') != -1)
+                tableUrl = "/Tasks/MyTasks?handler=NakedRFILink";
+            else if (url.indexOf('?' + queryField + '=' + 'allmy') != -1)
+                tableUrl = "/Tasks/MyTasks?handler=AllMyDTResponse";
+            else if (url.indexOf('?' + queryField + '=' + 'returned') != -1)
+                tableUrl = "/Tasks/MyTasks?handler=AllReturnedDTResponse";
+            //else if (url.indexOf('?' + queryField + '=' + 'awaitingNessLeyConfirmation') != -1)
+            //    tableUrl = "/Tasks/MyTasks?handler=AllawaitingNessLeyConfirmationDTResponse";
+            //else if(url.indexOf('&' + queryField + '=' + queryValue) != -1)
+            //    return true;
+            else
+                tableUrl = "/Tasks/MyTasks?handler=DTResponse";
+            //alert(tableUrl);
+            drcn = $("#dateField").val().toString();
+            if (drcn == undefined) { drcn = ' '; }
+            dff = $("#dateFrom").val().toString();
+            if (dff == undefined) { dff = ' '; }
+            dtf = $("#dateTo").val().toString();
+            if (dtf == undefined) { dtf = ' '; }
+
+            return $('#pagecontentDT').DataTable({
+                deferLoading: true,
+                retrieve: true,
+                pageLength: 10,
+                processing: true,
+                serverSide: true,
+                //language: {
+                //    processing: '<div id="loaderSpan" class="loading" ></div>'
+                //},
+                ajax: {
+                    url: tableUrl,
+                    type: "POST",
+                    "data": function(d) {
+                        d.dateRangeColumnName = drcn;
+                        d.dateFromField = dff;
+                        d.dateToField = dtf;
+                        return JSON.stringify(d);
+                    },
+                    beforeSend: function(xhr) {
+                        xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+                    },
+                    contentType: "application/json",
+                    dataType: "json",
+                    error: function(ex) {
+                    }
+                },
+                columns: [
+                    { data: "id", title: "No", class: "text-center" },
+                    { data: "nxpNumber", title: "NXP Number", class: "text-center" },
+                    { data: "assignedPIAUser.name", title: "Task Owner", class: "text-center" },
+                    { data: "consigneePhoneNumber", title: "Consignee Phone Number", class: "text-center" },
+                    { data: "nxpStatus", title: "NXP Status", width: "15%", class: "text-center" },
+                    { data: "rfiNumber", title: "RFI Number", class: "text-center" },
+                    { data: "exporterName", title: "Exporter Name", class: "text-center" },
+                    { data: "consigneeName", title: "Consignee Name", class: "text-center" },
+                    { data: "exportTerminal", title: "Export Terminal", class: "text-center" },
+                    { data: "createdDate", title: "RFI Creation Date", class: "text-center" },
+                    { data: "", defaultContent: '', title: "Details", class: "text-center" }
+                ],
+                order: [[9, "desc"]],
+                columnDefs: [
+                    { "orderable": false, "targets": [-1, 0] },
+                    { "searchable": false, "targets": [-1, 0, 9] },
+                    { "orderable": true, "targets": [1, 2, 3, 4, 5, 6, 7, 8, 9] },
+                    { "searchable": true, "targets": [1, 2, 3, 4, 5, 6, 7, 8] }
+                ],
+                "drawCallback": function(settings) {
+                    if (settings.aiDisplay.length > 0) {
+                        for (var i = 0, iLen = settings.aiDisplay.length; i < iLen; i++) {
+                            var row = settings.aoData[settings.aiDisplay[i]];
+                            var rowItem = row.nTr;
+                            var rowID = row._aData.id;
+                            var appNXPNumber = row._aData.nxpNumber;
+                            var appNXPStatus = row._aData.nxpStatus;
+                            var taskStatus = row._aData.taskStatus;
+
+                            var last = null;
+                            $('td:eq(0)', rowItem).html(i + 1 + settings._iDisplayStart + '.');
+
+                            var detailsLink = '<a href = "#" onclick = "populateTabPages(' + "'" + rowID + "'" + ')">' + 'Details' + '</a> | ';
+                            detailsLink += '<a href="/NXP/NXPFormDetails?applicationNumber=' + appNXPNumber + '"> View TRMS Details</a>';
+                            if (tableUrl == "/Tasks/MyTasks?handler=UnregisteredDTResponse") {
+                                detailsLink += '_||_<a href = "#" onclick = "resendLink(' + "'" + rowID + "'" + ')">' + 'Resend Link to Applicant' + '</a>';
+                            }
+                            if (tableUrl == "/Tasks/MyTasks?handler=NakedRFILink") {
+                                detailsLink += '_||_<a href = "#" onclick = "resendLink(' + "'" + rowID + "',type='nakedLink'" + ')">' + 'Resend Link to Applicant' + '</a>';
+                            }
+                            if (tableUrl == "/Tasks/MyTasks?handler=DTResponse" && appNXPStatus == "PIA_REVIEWER_CERTIFICATE") {
+                                detailsLink += '<a href="/CCI?id=0&generate=print&rfiId=' + rowID +'"' + ' > | Go to CCI</a> | ';
+                                detailsLink += '<a href="/NCCI?id=0&generate=print&rfiId=' + rowID  +'"' + ' >Go to NCCI</a>';
+                            }
+                            if (tableUrl == "/Tasks/MyTasks?handler=AllPerInstitutionDTResponse") {
+                                detailsLink = '<a href="#" onclick="showShipmentDetailsModal(' + rowID + ',\'details\')">View Shipments</a> | ';
+                                detailsLink += '<a href="/NXP/NXPFormDetails?applicationNumber=' + appNXPNumber + '"> View TRMS Details</a>';
+                            }
+
+                            $('td:eq(-1)', rowItem).html(detailsLink);
+                        }
+                        var api = this.api();
+                        var rows = api.rows({ page: 'current' }).nodes();
+                        api.column(9, { page: 'current' }).data().each(function(group, i) {
+                            var dateGroup = new Date(group).withoutTime().toDateString();
+                            if (last !== dateGroup) {
+                                $(rows).eq(i).before(
+                                    '<tr class="group"><td colspan="11">' + new Date(dateGroup) + '</td></tr>'
+                                );
+                                last = dateGroup;
+                            }
+                        });
+                    }
+                }
+            });
+        }
+
+        function FilterUsingDateField() {
+            var myDatatableAPI = BuildDatatable();
+            myDatatableAPI.draw();
+        }
+
+        function saveInvoiceDetails(formId) {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/Partial/RFIFOB?handler=SaveInvoiceDetails");
+            xhr.onload = function(event) {
+                alert("Success");
+            };
+            xhr.onerror = function(event) {
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            xhr.onabort = function(event) {
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            // or onerror, onabort
+            var formData = new FormData(document.getElementById(formId));
+            xhr.send(formData);
+        }
+
+        function saveCargo(formId) {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/Partial/RFIFOB?handler=SaveCargo");
+            xhr.onload = function(event) {
+                alert("Success"); // raw response
+                console.log(event.target.response);
+                document.getElementById("doc_shipment_totalFob").value = JSON.parse(event.target.response).fob;
+                document.getElementById("Shipment_NESSLevy").value = JSON.parse(event.target.response).nessLevy;
+            };
+            xhr.onerror = function(event) {
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            xhr.onabort = function(event) {
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            // or onerror, onabort
+            var formData = new FormData(document.getElementById(formId));
+            xhr.send(formData);
+        }
+
+        function saveRFIAttachment(formId) {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/Tasks/MyTasks?handler=FileUpload");
+            xhr.onload = function(event) {
+                alert("Success"); // raw response
+                console.log(event.target.response);
+            };
+            xhr.onerror = function(event) {
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            xhr.onabort = function(event) {
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            // or onerror, onabort
+            var formData = new FormData(document.getElementById(formId));
+            xhr.send(formData);
+        }
+    </script>
+}
+
+
+

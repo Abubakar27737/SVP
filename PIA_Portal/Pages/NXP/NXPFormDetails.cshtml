@@ -1,0 +1,849 @@
+﻿@page
+@model PIA_Portal.Pages.NXP.NXPFormDetailsModel
+@{
+    ViewData["Title"] = "NXPFormDetails";
+    string ThemeColour = PrefferedTheme.GetPreferedTheme();
+}
+
+<div id="main-wrapper">
+    <div class="wrapper wrapper-content animated fadeInRight">
+        <div class="row">
+            <div class="col-lg-12">
+                @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+                {
+                    <div class="col-lg-12" style="background-color:red;color:white">
+                    <h1>An error occured, please try again, if error persist contact CBN with this screenshot.</h1>
+                    <br />
+                    <p>Error message: @Model.ErrorMessage</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="tabs-container">
+                        <ul class="nav nav-tabs">
+                            <li class="active"><a id="nxpFormTab" data-toggle="tab" href="#tab-a" target="_self"> NXP Form</a></li>
+                            @if (Model.TRMSNXPFormDetailsObj?.responseResult?.shipments != null)
+                            {
+                                var availableShipments = Model.TRMSNXPFormDetailsObj?.responseResult?.shipments;
+                                for (int i = 0; i < availableShipments.Length; i++)
+                                {
+                                    <li class=""><a id="@availableShipments[i].shipmentNumber" data-toggle="tab" href="#tab-@i" target="_self"> @availableShipments[i].shipmentNumber</a></li>
+                                }
+                            }
+                            <li class=""><a id="documentsTab" data-toggle="tab" href="#tab-z" target="_self"> Documents</a></li>
+                        </ul>
+                        <div class="tab-content" style="background:#f5f5f5">
+                            <div id="tab-a" class="tab-pane active">
+                                <div class="panel-heading clearfix">
+                                    <h4 class="panel-title">Action: </h4>
+                                    @if (!Model.ViewOnly)
+                                    {
+                                        if (!Model.IsSectorValid)
+                                        {
+                                            <div style = "float:right; margin-right:40px" ><button class="btn btn-success" style="cursor: not-allowed"> : Cannot Register RFI due to incorrect NXP Sector</button></div>
+                                        }
+                                        else if (Model.CanSendRFIToExporter)
+                                        {
+                                            <div style="float:right; margin-right:40px"><a class="btn btn-success" asp-page="/Tasks/RegisterRFI" asp-route-applicationNumber="@Model.TRMSNXPFormDetailsObj?.responseResult?.applicationNumber"> Register RFI</a></div>
+                                        }
+                                        else
+                                        {
+                                            <div style="float:right; margin-right:40px"><button class="btn btn-success" style="cursor: not-allowed"> : Cannot Register RFI due to existing shipment still pending in workflow</button></div>
+                                        }
+                                    }
+                                </div>
+                                <div class="panel-body">
+                                    <div class="sortable ui-sortable">
+                                        <div class="row">
+                                            <div class="col-lg-4 col-md-6">
+                                                <div class="panel info-box panel-@ThemeColour ui-sortable-handle">
+                                                    <div class="panel-body">
+                                                        <div>
+                                                            <h4>Application</h4>
+                                                            <hr />
+                                                            <dl class="dl-horizontal">
+                                                                <dt>
+                                                                    Status:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.status
+                                                                </dd>
+                                                                <dt>
+                                                                    Stage:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.statusCode
+                                                                </dd>
+                                                                <dt>
+                                                                    Application Number:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.applicationNumber
+                                                                </dd>
+                                                                <dt>
+                                                                    Form Number:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.formNumber
+                                                                </dd>
+                                                                <dt>
+                                                                    Sector:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.sector
+                                                                </dd>
+                                                                <dt>
+                                                                    Date Created:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.createdAt
+                                                                </dd>
+                                                            </dl>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-4 col-md-6">
+                                                <div class="panel info-box panel-@ThemeColour ui-sortable-handle">
+                                                    <div class="panel-body">
+                                                        <div>
+                                                            <h4>Exporter Information</h4>
+                                                            <hr />
+                                                            <dl class="dl-horizontal">
+                                                                <dt>
+                                                                    Name:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.contact?.name
+                                                                </dd>
+                                                                <dt>
+                                                                    TIN:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.contact?.taxIdentificationNumber
+                                                                </dd>
+                                                                <dt>
+                                                                    RC Number:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.contact?.rcNumber
+                                                                </dd>
+                                                                <dt>
+                                                                    Email:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.contact?.emailAddress
+                                                                </dd>
+                                                                <dt>
+                                                                    Phone:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.contact?.phone
+                                                                </dd>
+                                                                <dt>
+                                                                    Address:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.contact?.address
+                                                                </dd>
+                                                            </dl>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-4 col-md-6">
+                                                <div class="panel info-box panel-@ThemeColour ui-sortable-handle">
+                                                    <div class="panel-body">
+                                                        <div>
+                                                            <h4>Permits</h4>
+                                                            <hr />
+                                                            <dl class="dl-horizontal">
+                                                                @if(Model.TRMSNXPFormDetailsObj?.responseResult?.permits != null)
+                                                                {
+                                                                    @foreach (var permit in Model.TRMSNXPFormDetailsObj?.responseResult?.permits)
+                                                                    {
+                                                                        <dt>
+                                                                            <span><a href="?handler=TRMSFileDownload&fileId=@permit?.file?.fileId">@permit?.file?.fileName<i class="glyphicon-download"></i></a></span>
+                                                                            @permit?.permit?.name:
+                                                                        </dt>
+                                                                        <dd>
+                                                                            @permit?.permitNumber
+                                                                        </dd>
+                                                                    }
+                                                                }
+                                                            </dl>
+                                                        </div>
+                                                        <div>
+                                                            <h4>Attachments</h4>
+                                                            <hr />
+                                                            <dl class="dl-horizontal">
+                                                                @if (Model.TRMSNXPFormDetailsObj?.responseResult?.attachments != null)
+                                                                {
+                                                                    @foreach (var attachment in Model.TRMSNXPFormDetailsObj?.responseResult?.attachments)
+                                                                    {
+                                                                        <dt>
+                                                                            <span><a href="?handler=TRMSFileDownload&fileId=@attachment?.file?.fileId">@attachment?.file?.fileName<i class="glyphicon-download"></i></a></span>
+                                                                            Label:
+                                                                        </dt>
+                                                                        <dd>
+                                                                            @attachment?.file?.label
+                                                                        </dd>
+                                                                        <dt>
+                                                                            Date Uploaded:
+                                                                        </dt>
+                                                                        <dd>
+                                                                            @attachment?.file?.createdAt
+                                                                        </dd>
+                                                                    }
+                                                                }
+                                                            </dl>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-4 col-md-6">
+                                                <div class="panel info-box panel-@ThemeColour ui-sortable-handle">
+                                                    <div class="panel-body">
+                                                        <div>
+                                                            <h4>Financial Details</h4>
+                                                            <hr />
+                                                            <dl class="dl-horizontal">
+                                                                <dt>
+                                                                    Processing Bank:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.processingBank?.name
+                                                                </dd>
+                                                                <dt>
+                                                                    Processing Bank Branch:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.processingBankBranch?.name
+                                                                </dd>
+                                                                <dt>
+                                                                    Designated Bank:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.designatedBank?.name
+                                                                </dd>
+                                                                <dt>
+                                                                    Account Number:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.accountNumber
+                                                                </dd>
+                                                                <dt>
+                                                                    Naira Account Number:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.processingFeeAccountNumber
+                                                                </dd>
+                                                                <dt>
+                                                                    NESS Levy Payable:
+                                                                </dt>
+                                                                <dd>
+                                                                    ₦@Model.TRMSNXPFormDetailsObj?.responseResult?.nessLevyPayable
+                                                                </dd>
+                                                                
+                                                                <dt>
+                                                                    FoB:
+                                                                </dt>
+                                                                <dd>
+                                                                    $@Model.TRMSNXPFormDetailsObj?.responseResult?.totalDollarFoB
+                                                                </dd>
+                                                                <dt>
+                                                                    Exchange Rate:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.exchangeRate
+                                                                </dd>
+                                                                <dt>
+                                                                    Payment Mode:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.paymentMode?.name
+                                                                </dd>
+                                                            </dl>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-4 col-md-6">
+                                                <div class="panel info-box panel-@ThemeColour ui-sortable-handle">
+                                                    <div class="panel-body">
+                                                        <div>
+                                                            <h4>General Shipment Details</h4>
+                                                            <hr />
+                                                            <dl class="dl-horizontal">
+                                                                <dt>
+                                                                    Mode of Transportation:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.transportationMode?.name
+                                                                </dd>
+                                                                <dt>
+                                                                    Port of Shipment:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.portShipment?.name
+                                                                </dd>
+                                                                <dt>
+                                                                    Destination Country:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.country?.name
+                                                                </dd>
+                                                                <dt>
+                                                                    Port of Destination:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.initialShipment?.portDestination?.name
+                                                                </dd>
+                                                                <dt>
+                                                                    MEA:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.monitoringMea?.name
+                                                                </dd>
+                                                                <dt>
+                                                                    Temporary Shipping Line:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.tempShippingLine?.name
+                                                                </dd>
+                                                                <dt>
+                                                                    By Order of:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.byOrderOf
+                                                                </dd>
+                                                            </dl>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-4 col-md-6">
+                                                <div class="panel info-box panel-@ThemeColour ui-sortable-handle">
+                                                    <div class="panel-body">
+                                                        <div>
+                                                            <h4>Consignee Information</h4>
+                                                            <hr />
+                                                            <dl class="dl-horizontal">
+                                                                <dt>
+                                                                    Name:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.consigneeName
+                                                                </dd>
+                                                                <dt>
+                                                                    Email:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.consigneeEmail
+                                                                </dd>
+                                                                <dt>
+                                                                    Phone:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.consigneePhone
+                                                                </dd>
+                                                                <dt>
+                                                                    Address Line 1:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.consigneeAddressLine1
+                                                                </dd>
+                                                                <dt>
+                                                                    Address Line 2:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.consigneeAddressLine2
+                                                                </dd>
+                                                                <dt>
+                                                                    City:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.consigneeAddressCity
+                                                                </dd>
+                                                                <dt>
+                                                                    State:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.consigneeAddressState
+                                                                </dd>
+                                                                <dt>
+                                                                    Country:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.consigneeCountry?.name
+                                                                </dd>
+                                                            </dl>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-4 col-md-6">
+                                                <div class="panel info-box panel-@ThemeColour ui-sortable-handle">
+                                                    <div class="panel-body">
+                                                        <div>
+                                                            <h4>PIA</h4>
+                                                            <hr />
+                                                            <dl class="dl-horizontal">
+                                                                <dt>
+                                                                    Name:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.pia?.name
+                                                                </dd>
+                                                                <dt>
+                                                                    Inspection Location:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.inspectionLocation?.name
+                                                                </dd>
+                                                            </dl>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div><!-- Row -->
+                                        <br/>
+                                        <div class="row">
+                                            <div class="col-lg-12 col-md-12">
+                                                <div class="panel info-box panel-@ThemeColour ui-sortable-handle">
+                                                    <div class="panel-body">
+                                                        <div>
+                                                            <h4>Initial Shipment</h4>
+                                                            <hr />
+                                                            <dl class="dl-horizontal">
+                                                                <dt>
+                                                                    Expected Shipment Date:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.initialShipment?.expectedShipmentDate
+                                                                </dd>
+                                                                <dt>
+                                                                    Vessel Name:
+                                                                </dt>
+                                                                <dd>
+                                                                    @Model.TRMSNXPFormDetailsObj?.responseResult?.initialShipment?.vesselName
+                                                                </dd>
+                                                            </dl>
+                                                        </div>
+                                                        <div>
+                                                            <h4>Items</h4>
+                                                            <hr />
+                                                            <div class="table-responsive">
+                                                                <table class="table table-bordered">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th>#</th>
+                                                                            <th>HS Code</th>
+                                                                            <th>Packaging Mode</th>
+                                                                            <th>Unit of Measurement</th>
+                                                                            <th>Quantity</th>
+                                                                            <th>Unit Price</th>
+                                                                            <th>Net Weight</th>
+                                                                            <th>Gross Weight</th>
+                                                                            <th>Freight Charges</th>
+                                                                            <th>FoB Value</th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        @{int a = 0;}
+                                                                        @foreach (var rowItem in Model.TRMSNXPFormDetailsObj?.responseResult?.initialShipment?.items)
+                                                                        {
+                                                                            a++;
+                                                                            <tr>
+                                                                                <th scope="row">@a</th>
+                                                                                <td>
+                                                                                    @rowItem?.hsCode?.code - @rowItem?.hsCode?.name
+                                                                                    <hr/>
+                                                                                    Description : @rowItem?.description
+                                                                                    <hr />
+                                                                                    @rowItem?.sectoralPurpose?.name
+                                                                                    <hr />
+                                                                                    @if(rowItem?.dgdTagValues != null)
+                                                                                    {
+                                                                                        foreach (var tagValue in rowItem?.dgdTagValues)
+                                                                                        {
+                                                                                            <span>SGS Tag: </span> @tagValue?.code <span>:</span> @tagValue?.value
+                                                                                            <br />
+                                                                                        }
+                                                                                    }
+                                                                                </td>
+                                                                                <td>@rowItem?.packagingMode?.name</td>
+                                                                                <td>@rowItem?.unitOfMeasurement?.name</td>
+                                                                                <td>@rowItem?.quantity</td>
+                                                                                <td>$@rowItem?.unitPrice</td>
+                                                                                <td>@rowItem?.netWeight</td>
+                                                                                <td>@rowItem?.grossWeight</td>
+                                                                                <td>@rowItem?.frightCharge</td>
+                                                                                <td>@rowItem?.dollarFoB</td>
+                                                                            </tr>
+                                                                        }
+                                                                        <tr>
+                                                                            <th scope="row"></th>
+                                                                            <td></td>
+                                                                            <td></td>
+                                                                            <td></td>
+                                                                            <td></td>
+                                                                            <td>Total: </td>
+                                                                            <td>@Model.TRMSNXPFormDetailsObj?.responseResult?.initialShipment?.totalNetWeight</td>
+                                                                            <td>@Model.TRMSNXPFormDetailsObj?.responseResult?.initialShipment?.totalGrossWeight</td>
+                                                                            <td></td>
+                                                                            <td>@Model.TRMSNXPFormDetailsObj?.responseResult?.initialShipment?.totalDollarFoB</td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div><!-- Row -->
+                                    </div>
+                                </div>
+                            </div>
+                            @if (Model.TRMSNXPFormDetailsObj?.responseResult?.shipments != null)
+                            {
+                                var availableShipments = Model.TRMSNXPFormDetailsObj?.responseResult?.shipments;
+                                for (int i = 0; i < availableShipments.Length; i++)
+                                {
+                                    <div id="tab-@i" class="tab-pane">
+                                        <div class="panel-heading clearfix">
+                                            <h4 class="panel-title">View NXP Shipment Details</h4>
+                                        </div>
+                                        <br />
+                                        <div class="panel-body">
+                                            <div class="sortable ui-sortable">
+                                                <div class="row">
+                                                    <div class="col-lg-4 col-md-6">
+                                                        <div class="panel info-box panel-@ThemeColour ui-sortable-handle">
+                                                            <div class="panel-body">
+                                                                <div>
+                                                                    <h4>General Information</h4>
+                                                                    <hr />
+                                                                    <dl class="dl-horizontal">
+                                                                        <dt>
+                                                                            Stage:
+                                                                        </dt>
+                                                                        <dd>
+                                                                            @availableShipments[i]?.statusCode
+                                                                        </dd>
+                                                                        <dt>
+                                                                            Stage Date:
+                                                                        </dt>
+                                                                        <dd>
+                                                                            @availableShipments[i]?.currentStageDate
+                                                                        </dd>
+                                                                        <dt>
+                                                                            Expected Shipment Date:
+                                                                        </dt>
+                                                                        <dd>
+                                                                            @availableShipments[i]?.expectedShipmentDate
+                                                                        </dd>
+                                                                        <dt>
+                                                                            Vessel:
+                                                                        </dt>
+                                                                        <dd>
+                                                                            @availableShipments[i]?.vesselName
+                                                                        </dd>
+                                                                        <dt>
+                                                                            Date Created:
+                                                                        </dt>
+                                                                        <dd>
+                                                                            @availableShipments[i]?.createdAt
+                                                                        </dd>                                                                        
+                                                                    </dl>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-4 col-md-6">
+                                                        <div class="panel info-box panel-@ThemeColour ui-sortable-handle">
+                                                            <div class="panel-body">
+                                                                <div>
+                                                                    <h4>Financial Details</h4>
+                                                                    <hr />
+                                                                    <dl class="dl-horizontal">
+                                                                        <dt>
+                                                                            NESS Levy Payable:
+                                                                        </dt>
+                                                                        <dd>
+                                                                            ₦@availableShipments[i]?.nessLevyPayable
+                                                                        </dd>
+                                                                        <dt>
+                                                                            NESS Levy Paid:
+                                                                        </dt>
+                                                                        <dd>
+                                                                            ₦@availableShipments[i]?.nessLevyPaid
+                                                                        </dd>
+                                                                        <dt>
+                                                                            NESS Levy Approved:
+                                                                        </dt>
+                                                                        <dd>
+                                                                            @availableShipments[i]?.nessLevyPaymentApproved
+                                                                        </dd>
+                                                                        <dt>
+                                                                            FoB:
+                                                                        </dt>
+                                                                        <dd>
+                                                                            $@availableShipments[i]?.totalDollarFoB
+                                                                        </dd>
+                                                                        <dt>
+                                                                            Exchange Rate:
+                                                                        </dt>
+                                                                        <dd>
+                                                                            ₦@availableShipments[i]?.exchangeRate <span>/ $1</span>
+                                                                        </dd>
+                                                                    </dl>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-4 col-md-6">
+                                                        <div class="panel info-box panel-@ThemeColour ui-sortable-handle">
+                                                            <div class="panel-body">
+                                                                <div>
+                                                                    <h4>PIA Inspection</h4>
+                                                                    <hr />
+                                                                    <dl class="dl-horizontal">
+                                                                        <dt>
+                                                                            Inspection Date:
+                                                                        </dt>
+                                                                        <dd>
+                                                                            @availableShipments[i]?.inspectionDate
+                                                                        </dd>
+                                                                        <dt>
+                                                                            Inspection Note:
+                                                                        </dt>
+                                                                        <dd>
+                                                                            $@availableShipments[i]?.inspectionNote
+                                                                        </dd>
+                                                                    </dl>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-4 col-md-6">
+                                                        <div class="panel info-box panel-@ThemeColour ui-sortable-handle">
+                                                            <div class="panel-body">
+                                                                <div>
+                                                                    <h4>Shipping / Bill of Lading</h4>
+                                                                    <hr />
+                                                                    <dl class="dl-horizontal">
+                                                                        <dt>
+                                                                            Shipping Line:
+                                                                        </dt>
+                                                                        <dd>
+                                                                            @availableShipments[i]?.shippingLine?.name
+                                                                        </dd>
+                                                                    </dl>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div><!-- Row -->
+                                                <br />
+                                                <div class="row">
+                                                    <div class="col-lg-12 col-md-12">
+                                                        <div class="panel info-box panel-@ThemeColour ui-sortable-handle">
+                                                            <div class="panel-body">
+                                                                <div>
+                                                                    <h4>Items</h4>
+                                                                    <hr />
+                                                                    <div class="table-responsive">
+                                                                        <table class="table table-bordered">
+                                                                            <thead>
+                                                                                <tr>
+                                                                                    <th>#</th>
+                                                                                    <th>HS Code</th>
+                                                                                    <th>Packaging Mode</th>
+                                                                                    <th>Unit of Measurement</th>
+                                                                                    <th>Quantity</th>
+                                                                                    <th>Unit Price</th>
+                                                                                    <th>Net Weight</th>
+                                                                                    <th>Gross Weight</th>
+                                                                                    <th>Freight Charges</th>
+                                                                                    <th>Satisfactory Quality?</th>
+                                                                                    <th>FoB Value</th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                            <tbody>
+                                                                                @{
+                                                                                    int b = 0;
+                                                                                }
+                                                                                @foreach (var rowItem in availableShipments[i]?.items)
+                                                                                {
+                                                                                    b++;
+                                                                                    <tr>
+                                                                                        <th scope="row">@b</th>
+                                                                                        <td>
+                                                                                            @rowItem?.hsCode?.code - @rowItem?.hsCode?.name
+                                                                                            <hr />
+                                                                                            Description : @rowItem?.description
+                                                                                            <hr />
+                                                                                            @rowItem?.sectoralPurpose?.name
+                                                                                            <hr />
+                                                                                            @if (rowItem?.dgdTagValues != null)
+                                                                                            {
+                                                                                                foreach (var tagValue in rowItem?.dgdTagValues)
+                                                                                                {
+                                                                                                    <span>SGS Tag: </span> @tagValue?.code <span>:</span> @tagValue?.value
+                                                                                                    <br />
+                                                                                                }
+                                                                                            }
+                                                                                        </td>
+                                                                                        <td>@rowItem?.packagingMode?.name</td>
+                                                                                        <td>@rowItem?.unitOfMeasurement?.name</td>
+                                                                                        <td>@rowItem?.quantity</td>
+                                                                                        <td>$@rowItem?.unitPrice</td>
+                                                                                        <td>@rowItem?.netWeight</td>
+                                                                                        <td>@rowItem?.grossWeight</td>
+                                                                                        <td>@rowItem?.frightCharge</td>
+                                                                                        <td>@rowItem?.quality?.ToString()</td>
+                                                                                        <td>@rowItem?.dollarFoB</td>
+                                                                                    </tr>
+                                                                                }
+                                                                                <tr>
+                                                                                    <th scope="row"></th>
+                                                                                    <td></td>
+                                                                                    <td></td>
+                                                                                    <td></td>
+                                                                                    <td></td>
+                                                                                    <td>Total: </td>
+                                                                                    <td>@availableShipments[i]?.totalNetWeight</td>
+                                                                                    <td>@availableShipments[i]?.totalGrossWeight</td>
+                                                                                    <td></td>
+                                                                                    <td>@availableShipments[i]?.totalDollarFoB</td>
+                                                                                </tr>
+                                                                            </tbody>
+                                                                        </table>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div><!-- Row -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            <div id="tab-z" class="tab-pane">
+                                <div class="panel-body">
+                                    <div class="panel-body">
+                                        <div>
+                                            <h4>Permits</h4>
+                                            <hr />
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>File Name</th>
+                                                            <th>Label</th>
+                                                            <th>File Type</th>
+                                                            <th>Date Uploaded</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @if (Model.TRMSNXPFormDetailsObj?.responseResult?.permits != null)
+                                                        {
+                                                            @foreach (var permit in Model.TRMSNXPFormDetailsObj?.responseResult?.permits)
+                                                            {
+                                                                <tr>
+                                                                    <td></td>
+                                                                    <td><a href="?handler=TRMSFileDownload&fileId=@permit?.file?.fileId">@permit?.file?.fileName</a></td>
+                                                                    <td>@permit?.file?.label</td>
+                                                                    <td>@permit?.file?.mimeType</td>
+                                                                    <td>@permit?.file?.createdAt</td>
+                                                                </tr>
+                                                            }
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h4>Attachments</h4>
+                                            <hr />
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>File Name</th>
+                                                            <th>Label</th>
+                                                            <th>File Type</th>
+                                                            <th>Date Uploaded</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @if (Model.TRMSNXPFormDetailsObj?.responseResult?.attachments != null)
+                                                        {
+                                                            @foreach (var attachment in Model.TRMSNXPFormDetailsObj?.responseResult?.attachments)
+                                                            {
+                                                                <tr>
+                                                                    <td></td>
+                                                                    <td><a href="?handler=TRMSFileDownload&fileId=@attachment?.file?.fileId">@attachment?.file?.fileName</a></td>
+                                                                    <td>@attachment?.file?.label</td>
+                                                                    <td>@attachment?.file?.mimeType</td>
+                                                                    <td>@attachment?.file?.createdAt</td>
+                                                                </tr>
+                                                            }
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        @if (Model.TRMSNXPFormDetailsObj?.responseResult?.shipments != null)
+                                        {
+                                            var available_Shipments = Model.TRMSNXPFormDetailsObj?.responseResult?.shipments;
+                                            for (int i = 0; i < available_Shipments.Length; i++)
+                                            {
+                                                <div>
+                                                    <h4>@available_Shipments[i].shipmentNumber</h4>
+                                                    <hr />
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>#</th>
+                                                                    <th>File Name</th>
+                                                                    <th>Label</th>
+                                                                    <th>File Type</th>
+                                                                    <th>Date Uploaded</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @if (available_Shipments[i]?.attachments != null)
+                                                                {
+                                                                    @foreach (var attachment in available_Shipments[i]?.attachments)
+                                                                    {
+                                                                        <tr>
+                                                                            <td></td>
+                                                                            <td><a href="?handler=TRMSFileDownload&fileId=@attachment?.file?.fileId">@attachment?.file?.fileName</a></td>
+                                                                            <td>@attachment?.file?.label</td>
+                                                                            <td>@attachment?.file?.mimeType</td>
+                                                                            <td>@attachment?.file?.createdAt</td>
+                                                                        </tr>
+                                                                    }
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            }
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,1045 @@
+﻿@page
+@model PIA_Portal.Pages.Configurations.SystemDataModel
+@{
+    ViewData["Title"] = "SystemData";
+    string ThemeColour = PrefferedTheme.GetPreferedTheme();
+}
+
+<div class="page-title">
+    <h3>System Data</h3>
+    <div class="page-breadcrumb">
+        <ol class="breadcrumb">
+            <li><a href="/Index">Configurations</a></li>
+            <li class="active">System Data Management</li>
+        </ol>
+    </div>
+</div>
+<div class="col-md-12">
+    <div class="panel panel-@ThemeColour">
+        <div class="panel-body">
+            @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionCreateRegulator")).Succeeded)
+            {
+                <div id="regCreateModalBtn" class="form-inline">
+                    <button type="button" class="btn btn-success" data-toggle="modal" onclick="showCreateModal()">Create New Regulator</button>
+                </div>
+            }
+            @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionCreatePort")).Succeeded)
+            {
+                <div id="portCreateModalBtn" class="form-inline hidden">
+                    <button type="button" class="btn btn-success" data-toggle="modal" onclick="showCreateModal()">Create New Port</button>
+                </div>
+            }
+            @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionCreateQualityGrade")).Succeeded)
+            {
+                <div id="qGradeCreateModalBtn" class="form-inline hidden">
+                    <button type="button" class="btn btn-success" data-toggle="modal" onclick="showCreateModal()">Create New Quality Grade</button>
+                </div>
+            }
+            @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionCreateCargoType")).Succeeded)
+            {
+                <div id="ctCreateModalBtn" class="form-inline hidden">
+                    <button type="button" class="btn btn-success" data-toggle="modal" onclick="showCreateModal()">Create New Cargo Type</button>
+                </div>
+            }
+            @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionCreateCountry")).Succeeded)
+            {
+                <div id="countryCreateModalBtn" class="form-inline hidden">
+                    <button type="button" class="btn btn-success" data-toggle="modal" onclick="showCreateModal()">Create New Country</button>
+                </div>
+            }
+            <div class="modal fade bs-example-modal-sm sc-create-Modal" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                            <h4 class="modal-title" id="mySmallModalLabel">New System Data</h4>
+                        </div>
+                        <form id="createDataForm" method="post" class="form-horizontal">
+                            <div class="panel panel-@ThemeColour">
+                                <div class="panel-body">
+                                    <div id="regulatorFormData" class="form-group">
+                                        <label class="col-sm-2 control-label">Full Name</label>
+                                        <div class="col-sm-10">
+                                            <input asp-for="RegulatorName" class="form-control m-b-sm" placeholder="Full Name">
+                                            <input asp-for="RegulatorId" type="hidden" />
+                                        </div>
+                                        <span asp-validation-for="RegulatorName" class="text-danger"></span>
+                                    </div>
+                                    <div id="portFormData" class="form-group hidden">
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Full Name</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="PortName" class="form-control m-b-sm" placeholder="Full Name">
+                                                <input asp-for="PortId" type="hidden" />
+                                            </div>
+                                            <span asp-validation-for="PortName" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Cargo Type</label>
+                                            <div class="col-sm-10">
+                                                <select asp-for="PortType" class="form-control m-b-sm">
+                                                    <option value="AIR">AIR</option>
+                                                    <option value="SEA">SEA</option>
+                                                    <option value="LAND">LAND</option>
+                                                </select>
+                                            </div>
+                                            <span asp-validation-for="PortType" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Cargo Type</label>
+                                            <div class="col-sm-10">
+                                                <select asp-for="PortCountry" asp-items="ViewBag.Country" class="form-control m-b-sm"></select>
+                                            </div>
+                                            <span asp-validation-for="PortCountry" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div id="qualityGradeFormData" class="hidden">
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Quality Name</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="QualityGrade.Quality" class="form-control m-b-sm" placeholder="Full Name">
+                                                <input asp-for="QualityGrade.Id" type="hidden" />
+                                            </div>
+                                            <span asp-validation-for="QualityGrade.Quality" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Cargo Type</label>
+                                            <div class="col-sm-10">
+                                                <select asp-for="QualityGrade.CargoTypeId" asp-items="ViewBag.CargoTypes" class="form-control m-b-sm"></select>
+                                                <input asp-for="QGCargoType" class="form-control m-b-sm hidden" />
+                                            </div>
+                                            <span asp-validation-for="QualityGrade.CargoTypeId" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div id="cargoTypeFormData" class="hidden">
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Name</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="CargoType.Name" class="form-control m-b-sm" placeholder="Cargo Type Name">
+                                                <input asp-for="CargoType.Id" type="hidden" />
+                                            </div>
+                                            <span asp-validation-for="CargoType.Name" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Hs Code</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="CargoType.HsCode" class="form-control m-b-sm" placeholder="HsCode">
+                                            </div>
+                                            <span asp-validation-for="CargoType.HsCode" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Description</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="CargoType.Description" class="form-control m-b-sm" placeholder="Description">
+                                            </div>
+                                            <span asp-validation-for="CargoType.Description" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">PIA Category</label>
+                                            <div class="col-sm-10">
+                                                <select asp-for="CargoType.PIAType" class="form-control m-b-sm">
+                                                    <option value="OIL">OIL</option>
+                                                    <option value="NON_OIL">NON-OIL</option>
+                                                </select>
+                                            </div>
+                                            <span asp-validation-for="CargoType.PIAType" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div id="countryFormData" class="hidden">
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Name</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="Country.Name" class="form-control m-b-sm" placeholder="Country Name">
+                                                <input asp-for="Country.ID" type="hidden" />
+                                            </div>
+                                            <span asp-validation-for="Country.Name" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Type</label>
+                                            <div class="col-sm-10">
+                                                <select asp-for="Country.Type" class="form-control m-b-sm" placeholder="Country Type">
+                                                    <option value="COUNTRY">COUNTRY</option>
+                                                    <option value="REGION">REGION</option>
+                                                </select>
+                                            </div>
+                                            <span asp-validation-for="Country.Type" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <div id="regButtons" class="">
+                                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                                    <button type="button" id="SaveRegulator" class="btn btn-success" onclick="createRegulator()">Save Data</button>
+                                    <button type="button" id="UpdateRegulator" class="btn btn-success hidden" onclick="updateRegulator()">Update Data</button>
+                                </div>
+                                <div id="portButtons" class="hidden">
+                                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                                    <button type="button" id="SavePort" class="btn btn-success" onclick="createPort()">Save Data</button>
+                                    <button type="button" id="UpdatePort" class="btn btn-success hidden" onclick="updatePort()">Update Data</button>
+                                </div>
+                                <div id="qGradeButtons" class="hidden">
+                                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                                    <button type="button" id="SaveQGrade" class="btn btn-success" onclick="createQGrade()">Save Data</button>
+                                    <button type="button" id="UpdateQGrade" class="btn btn-success hidden" onclick="updateQGrade()">Update Data</button>
+                                </div>
+                                <div id="ctButtons" class="hidden">
+                                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                                    <button type="button" id="SaveCargoType" class="btn btn-success" onclick="createCargoType()">Save Data</button>
+                                    <button type="button" id="UpdateCargoType" class="btn btn-success hidden" onclick="updateCargoType()">Update Data</button>
+                                </div>
+                                <div id="countryButtons" class="hidden">
+                                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                                    <button type="button" id="SaveCountry" class="btn btn-success" onclick="createCountry()">Save Data</button>
+                                    <button type="button" id="UpdateCountry" class="btn btn-success hidden" onclick="updateCountry()">Update Data</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="main-wrapper">
+    <div class="wrapper wrapper-content animated fadeInRight">
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="tabs-container">
+                    <ul class="nav nav-tabs">
+                        <li class="active"><a data-toggle="tab" href="#tab-1" target="_self" onclick="toggleFormDataVisibility('regulator')"> Regulators</a></li>
+                        <li class=""><a data-toggle="tab" href="#tab-2" target="_self" onclick="toggleFormDataVisibility('port')"> Terminals</a></li>
+                        <li class=""><a data-toggle="tab" href="#tab-3" target="_self" onclick="toggleFormDataVisibility('qGrade')"> Quality Grades</a></li>
+                        <li class=""><a data-toggle="tab" href="#tab-4" target="_self" onclick="toggleFormDataVisibility('ct')"> Cargo Types</a></li>
+                        <li class=""><a data-toggle="tab" href="#tab-5" target="_self" onclick="toggleFormDataVisibility('country')"> Countries</a></li>
+                    </ul>
+                    <div class="tab-content">
+                        <div id="tab-1" class="tab-pane active">
+                            <div class="panel panel-@ThemeColour">
+                                <div class="panel-body">
+                                    <div class="table-responsive">
+                                        <table id="example" class="display table" style="width: 100%; cellspacing: 0;">
+                                            <thead>
+                                                <tr>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Regulators[0].Name)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Regulators[0].CreatedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Regulators[0].CreatedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Regulators[0].ModifiedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Regulators[0].ModifiedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Regulators[0].IsActive)
+                                                    </th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tfoot>
+                                                <tr>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Regulators[0].Name)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Regulators[0].CreatedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Regulators[0].CreatedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Regulators[0].ModifiedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Regulators[0].ModifiedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Regulators[0].IsActive)
+                                                    </th>
+                                                    <th></th>
+                                                </tr>
+                                            </tfoot>
+                                            <tbody id="regulatorBody">
+                                                @foreach (var item in Model.Regulators)
+                                                {
+                                                    <tr>
+                                                        <td name="regulatorName">
+                                                            @Html.DisplayFor(modelItem => item.Name)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.CreatedDate)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.CreatedByUser.Name)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.ModifiedDate)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.ModifiedByUser.Name)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.IsActive)
+                                                        </td>
+                                                        <td>
+                                                            <a asp-page="./RegulatorDetails" asp-route-regulatorId="@item.Id">Details</a> |
+                                                            @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionEditRegulator")).Succeeded)
+                                                            {
+                                                                <a href="#" onclick="editRegulator(this, @item.Id)">Edit | </a>
+                                                                <a asp-page="./RegulatorDetails" asp-route-regulatorId="@item.Id" asp-route-deletePage="yes">Deactivate</a>
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="tab-2" class="tab-pane">
+                            <div class="panel panel-@ThemeColour">
+                                <div class="panel-body">
+                                    <form method="post">
+                                        <div class="col-md-12">
+                                            <div class="col-md-6">
+                                                <select asp-for="SelectedCountryId" asp-items="ViewBag.AllCountries" class="form-control m-b-sm"></select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <input type="submit" value="Display Ports" class="btn btn-default" />
+                                            </div>
+                                        </div>
+                                    </form>
+                                    <div class="table-responsive">
+                                        <table id="example2" class="display table" style="width: 100%; cellspacing: 0;">
+                                            <thead>
+                                                <tr>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Ports[0].Name)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Ports[0].CreatedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Ports[0].CreatedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Ports[0].ModifiedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Ports[0].ModifiedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Ports[0].IsActive)
+                                                    </th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tfoot>
+                                                <tr>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Ports[0].Name)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Ports[0].CreatedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Ports[0].CreatedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Ports[0].ModifiedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Ports[0].ModifiedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Ports[0].IsActive)
+                                                    </th>
+                                                    <th></th>
+                                                </tr>
+                                            </tfoot>
+                                            <tbody id="portBody">
+                                                @foreach (var item in Model.Ports)
+                                                {
+                                                    <tr>
+                                                        <td name="portName">
+                                                            @Html.DisplayFor(modelItem => item.Name)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.CreatedDate)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.CreatedByUser.Name)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.ModifiedDate)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.ModifiedByUser.Name)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.IsActive)
+                                                        </td>
+                                                        <td>
+                                                            <a asp-page="./PortDetails" asp-route-portId="@item.Id">Details</a> |
+                                                            @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionEditPort")).Succeeded)
+                                                            {
+                                                                <a href="#" onclick="editPort(this, @item.Id)">Edit | </a>
+                                                                <a asp-page="./PortDetails" asp-route-portId="@item.Id" asp-route-deletePage="yes">Deactivate</a>
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="tab-3" class="tab-pane">
+                            <div class="panel panel-@ThemeColour">
+                                <div class="panel-body">
+                                    <div class="table-responsive">
+                                        <table id="example2" class="display table" style="width: 100%; cellspacing: 0;">
+                                            <thead>
+                                                <tr>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.QualityGrades[0].Quality)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.QualityGrades[0].CargoTypeId)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.QualityGrades[0].CreatedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.QualityGrades[0].CreatedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.QualityGrades[0].ModifiedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.QualityGrades[0].ModifiedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.QualityGrades[0].IsActive)
+                                                    </th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tfoot>
+                                                <tr>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.QualityGrades[0].Quality)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.QualityGrades[0].CargoTypeId)
+                                                    </th>
+                                                    <th>
+                                                        
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.QualityGrades[0].CreatedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.QualityGrades[0].CreatedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.QualityGrades[0].ModifiedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.QualityGrades[0].ModifiedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.QualityGrades[0].IsActive)
+                                                    </th>
+                                                    <th></th>
+                                                </tr>
+                                            </tfoot>
+                                            <tbody id="qGradeBody">
+                                                @foreach (var item in Model.QualityGrades)
+                                                {
+                                                    <tr>
+                                                        <td name="qGradeName">
+                                                            @Html.DisplayFor(modelItem => item.Quality)
+                                                        </td>
+                                                        <td name="qGradeCargoType">
+                                                            @Html.DisplayFor(modelItem => item.CargoTypeId)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.CargoType.Name)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.CreatedDate)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.CreatedByUser.Name)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.ModifiedDate)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.ModifiedByUser.Name)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.IsActive)
+                                                        </td>
+                                                        <td>
+                                                            <a asp-page="./QualityGradeDetails" asp-route-portId="@item.Id">Details</a> |
+                                                            @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionEditQualityGrade")).Succeeded)
+                                                            {
+                                                                <a href="#" onclick="editQGrade(this, @item.Id)">Edit | </a>
+                                                                <a asp-page="./QualityGradeDetails" asp-route-portId="@item.Id" asp-route-deletePage="yes">Deactivate</a>
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="tab-4" class="tab-pane">
+                            <div class="panel panel-@ThemeColour">
+                                <div class="panel-body">
+                                    <div class="table-responsive">
+                                        <table id="example2" class="display table" style="width: 100%; cellspacing: 0;">
+                                            <thead>
+                                                <tr>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.CargoTypes[0].Name)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.CargoTypes[0].HsCode)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.CargoTypes[0].Description)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.CargoTypes[0].CreatedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.CargoTypes[0].CreatedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.CargoTypes[0].ModifiedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.CargoTypes[0].ModifiedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.CargoTypes[0].IsActive)
+                                                    </th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tfoot>
+                                                <tr>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.CargoTypes[0].Name)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.CargoTypes[0].HsCode)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.CargoTypes[0].Description)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.CargoTypes[0].CreatedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.CargoTypes[0].CreatedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.CargoTypes[0].ModifiedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.CargoTypes[0].ModifiedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.CargoTypes[0].IsActive)
+                                                    </th>
+                                                    <th></th>
+                                                </tr>
+                                            </tfoot>
+                                            <tbody id="cargoTypeBody">
+                                                @foreach (var item in Model.CargoTypes)
+                                                {
+                                                    <tr>
+                                                        <td name="cargoTypeName">
+                                                            @Html.DisplayFor(modelItem => item.Name)
+                                                        </td>
+                                                        <td name="cargoTypeHsCode">
+                                                            @Html.DisplayFor(modelItem => item.HsCode)
+                                                        </td>
+                                                        <td name="cargoTypeDescription">
+                                                            @Html.DisplayFor(modelItem => item.Description)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.CreatedDate)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.CreatedByUser.Name)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.ModifiedDate)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.ModifiedByUser.Name)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.IsActive)
+                                                        </td>
+                                                        <td>
+                                                            <a asp-page="./CargoTypeDetails" asp-route-cargoTypeId="@item.Id">Details</a> |
+                                                            @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionEditCargoType")).Succeeded)
+                                                            {
+                                                                <a href="#" onclick="editCargoType(this, @item.Id)">Edit | </a>
+                                                                <a asp-page="./CargoTypeDetails" asp-route-cargoTypeId="@item.Id" asp-route-deletePage="yes">Deactivate</a>
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="tab-5" class="tab-pane">
+                            <div class="panel panel-@ThemeColour">
+                                <div class="panel-body">
+                                    <div class="table-responsive">
+                                        <table id="example2" class="display table" style="width: 100%; cellspacing: 0;">
+                                            <thead>
+                                                <tr>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Countries[0].Name)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Countries[0].Type)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Countries[0].CreatedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Countries[0].CreatedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Countries[0].ModifiedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Countries[0].ModifiedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Countries[0].IsActive)
+                                                    </th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tfoot>
+                                                <tr>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Countries[0].Name)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Countries[0].Type)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Countries[0].CreatedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Countries[0].CreatedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Countries[0].ModifiedDate)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Countries[0].ModifiedBy)
+                                                    </th>
+                                                    <th>
+                                                        @Html.DisplayNameFor(model => model.Countries[0].IsActive)
+                                                    </th>
+                                                    <th></th>
+                                                </tr>
+                                            </tfoot>
+                                            <tbody id="countryBody">
+                                                @foreach (var item in Model.Countries)
+                                                {
+                                                    <tr>
+                                                        <td name="countryName">
+                                                            @Html.DisplayFor(modelItem => item.Name)
+                                                        </td>
+                                                        <td name="countryType">
+                                                            @Html.DisplayFor(modelItem => item.Type)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.CreatedDate)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.CreatedByUser.Name)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.ModifiedDate)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.ModifiedByUser.Name)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(modelItem => item.IsActive)
+                                                        </td>
+                                                        <td>
+                                                            <a asp-page="./CountryDetails" asp-route-countryId="@item.ID">Details</a> |
+                                                            @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionEditCountry")).Succeeded)
+                                                            {
+                                                                <a href="#" onclick="editCountry(this, @item.ID)">Edit | </a>
+                                                                <a asp-page="./CountryDetails" asp-route-countryId="@item.ID" asp-route-deletePage="yes">Deactivate</a>
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial" />
+    <script type="text/javascript">
+
+        function editRegulator(me, regulatorId) {
+            var pName = $(me).parent().siblings('[name=regulatorName]').html().trim();
+            $('#RegulatorName').val(pName);
+            $('#RegulatorId').val(regulatorId);
+            $('#SaveRegulator').toggleClass('hidden', true);
+            $('#UpdateRegulator').toggleClass('hidden', false);
+            showCreateModal();
+        }
+
+        function editPort(me, portID) {
+            var pName = $(me).parent().siblings('[name=portName]').html().trim();
+            $('#PortName').val(pName);
+            $('#PortId').val(portID);
+            $('#SavePort').toggleClass('hidden', true);
+            $('#UpdatePort').toggleClass('hidden', false);
+            showCreateModal();
+        }
+
+        function editQGrade(me, portID) {
+            var pName = $(me).parent().siblings('[name=qGradeName]').html().trim();
+            var pCargoType = $(me).parent().siblings('[name=qGradeCargoType]').html().trim();
+            $('#QualityGrade_Quality').val(pName);
+            $('#QualityGrade_Id').val(portID);
+            $('#QualityGrade_CargoType').val(pCargoType);
+            $('#SaveQGrade').toggleClass('hidden', true);
+            $('#UpdateQGrade').toggleClass('hidden', false);
+            showCreateModal();
+        }
+
+        function editCargoType(me, ctID) {
+            var ctName = $(me).parent().siblings('[name=cargoTypeName]').html().trim();
+            var ctHsCode = $(me).parent().siblings('[name=cargoTypeHsCode]').html().trim();
+            var ctDescription = $(me).parent().siblings('[name=cargoTypeDescription]').html().trim();
+            $('#CargoType_Name').val(ctName);
+            $('#CargoType_Id').val(ctID);
+            $('#CargoType_HsCode').val(ctHsCode);
+            $('#CargoType_Description').val(ctDescription);
+            $('#SaveCargoType').toggleClass('hidden', true);
+            $('#UpdateCargoType').toggleClass('hidden', false);
+            showCreateModal();
+        }
+
+        function editCountry(me, countryID) {
+            var countryName = $(me).parent().siblings('[name=countryName]').html().trim();
+            var countryType = $(me).parent().siblings('[name=countryType]').html().trim();
+            $('#Country_Name').val(countryName);
+            $('#Country_ID').val(countryID);
+            $('#Country_Type').val(countryType);
+            $('#SaveCountry').toggleClass('hidden', true);
+            $('#UpdateCountry').toggleClass('hidden', false);
+            showCreateModal();
+        }
+
+        function showCreateModal() {
+            $('.sc-create-Modal').appendTo("body").modal('show');
+        }
+
+        function toggleFormDataVisibility(formDataName) {
+            $('#regulatorFormData').toggleClass('hidden', true);
+            $('#portFormData').toggleClass('hidden', true);
+            $('#qualityGradeFormData').toggleClass('hidden', true);
+            $('#cargoTypeFormData').toggleClass('hidden', true);
+            $('#countryFormData').toggleClass('hidden', true);
+            $('#regCreateModalBtn').toggleClass('hidden', true);
+            $('#portCreateModalBtn').toggleClass('hidden', true);
+            $('#qGradeCreateModalBtn').toggleClass('hidden', true);
+            $('#ctCreateModalBtn').toggleClass('hidden', true);
+            $('#countryCreateModalBtn').toggleClass('hidden', true);
+            $('#regButtons').toggleClass('hidden', true);
+            $('#portButtons').toggleClass('hidden', true);
+            $('#qGradeButtons').toggleClass('hidden', true);
+            $('#ctButtons').toggleClass('hidden', true);
+            $('#countryButtons').toggleClass('hidden', true);
+            if (formDataName == 'regulator') {
+                $('#regulatorFormData').toggleClass('hidden', false);
+                $('#regCreateModalBtn').toggleClass('hidden', false);
+                $('#regButtons').toggleClass('hidden', false);
+            } else if (formDataName == 'port') {
+                $('#portFormData').toggleClass('hidden', false);
+                $('#portCreateModalBtn').toggleClass('hidden', false);
+                $('#portButtons').toggleClass('hidden', false);
+            } else if (formDataName == 'qGrade') {
+                $('#qualityGradeFormData').toggleClass('hidden', false);
+                $('#qGradeCreateModalBtn').toggleClass('hidden', false);
+                $('#qGradeButtons').toggleClass('hidden', false);
+            } else if (formDataName == 'ct') {
+                $('#cargoTypeFormData').toggleClass('hidden', false);
+                $('#ctCreateModalBtn').toggleClass('hidden', false);
+                $('#ctButtons').toggleClass('hidden', false);
+            } else if (formDataName == 'country') {
+                $('#countryFormData').toggleClass('hidden', false);
+                $('#countryCreateModalBtn').toggleClass('hidden', false);
+                $('#countryButtons').toggleClass('hidden', false);
+            }
+        }
+
+        function createRegulator() {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/Configurations/SystemData?handler=CreateRegulator");
+            xhr.onload = function (event) {
+                $('.bs-example-modal-sm').modal('hide');
+                alert("Success"); // raw response
+                location.reload();
+            };
+            xhr.onerror = function (event) {
+                console.log(event.target.response);
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            xhr.onabort = function (event) {
+                console.log(event.target.response);
+                alert("Error -(aborted), server responded with: " + event.target.response); // raw response
+            };
+            // or onerror, onabort
+            var formData = new FormData(document.getElementById("createDataForm"));
+            xhr.send(formData);
+        }
+
+        function updateRegulator() {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/Configurations/SystemData?handler=EditRegulator");
+            xhr.onload = function (event) {
+                $('.bs-example-modal-sm').modal('hide');
+                alert("Success");
+                $('#SaveRegulator').toggleClass('hidden', false);
+                $('#UpdateRegulator').toggleClass('hidden', true);
+                location.reload();
+            };
+            xhr.onerror = function (event) {
+                console.log(event.target.response);
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            xhr.onabort = function (event) {
+                console.log(event.target.response);
+                alert("Error -(aborted), server responded with: " + event.target.response); // raw response
+            };
+            // or onerror, onabort
+            var formData = new FormData(document.getElementById("createDataForm"));
+            xhr.send(formData);
+        }
+
+        function createPort() {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/Configurations/SystemData?handler=CreatePort");
+            xhr.onload = function (event) {
+                $('.bs-example-modal-sm').modal('hide');
+                alert("Success"); // raw response
+                location.reload();
+            };
+            xhr.onerror = function (event) {
+                console.log(event.target.response);
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            xhr.onabort = function (event) {
+                console.log(event.target.response);
+                alert("Error -(aborted), server responded with: " + event.target.response); // raw response
+            };
+            // or onerror, onabort
+            var formData = new FormData(document.getElementById("createDataForm"));
+            xhr.send(formData);
+        }
+
+        function updatePort() {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/Configurations/SystemData?handler=EditPort");
+            xhr.onload = function (event) {
+                $('.bs-example-modal-sm').modal('hide');
+                alert("Success");
+                $('#SavePort').toggleClass('hidden', false);
+                $('#UpdatePort').toggleClass('hidden', true);
+                location.reload();
+            };
+            xhr.onerror = function (event) {
+                console.log(event.target.response);
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            xhr.onabort = function (event) {
+                console.log(event.target.response);
+                alert("Error -(aborted), server responded with: " + event.target.response); // raw response
+            };
+            // or onerror, onabort
+            var formData = new FormData(document.getElementById("createDataForm"));
+            xhr.send(formData);
+        }
+
+        function createQGrade() {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/Configurations/SystemData?handler=CreateQualityGrade");
+            xhr.onload = function (event) {
+                $('.bs-example-modal-sm').modal('hide');
+                alert("Success"); // raw response
+                location.reload();
+            };
+            xhr.onerror = function (event) {
+                console.log(event.target.response);
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            xhr.onabort = function (event) {
+                console.log(event.target.response);
+                alert("Error -(aborted), server responded with: " + event.target.response); // raw response
+            };
+            // or onerror, onabort
+            var formData = new FormData(document.getElementById("createDataForm"));
+            xhr.send(formData);
+        }
+
+        function updateQGrade() {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/Configurations/SystemData?handler=EditQualityGrade");
+            xhr.onload = function (event) {
+                $('.bs-example-modal-sm').modal('hide');
+                alert("Success");
+                $('#SaveQGrade').toggleClass('hidden', false);
+                $('#UpdateQGrade').toggleClass('hidden', true);
+                location.reload();
+            };
+            xhr.onerror = function (event) {
+                console.log(event.target.response);
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            xhr.onabort = function (event) {
+                console.log(event.target.response);
+                alert("Error -(aborted), server responded with: " + event.target.response); // raw response
+            };
+            // or onerror, onabort
+            var formData = new FormData(document.getElementById("createDataForm"));
+            xhr.send(formData);
+        }
+
+        function createCargoType() {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/Configurations/SystemData?handler=CreateCargoType");
+            xhr.onload = function (event) {
+                $('.bs-example-modal-sm').modal('hide');
+                alert("Success"); // raw response
+                location.reload();
+            };
+            xhr.onerror = function (event) {
+                console.log(event.target.response);
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            xhr.onabort = function (event) {
+                console.log(event.target.response);
+                alert("Error -(aborted), server responded with: " + event.target.response); // raw response
+            };
+            // or onerror, onabort
+            var formData = new FormData(document.getElementById("createDataForm"));
+            xhr.send(formData);
+        }
+
+        function updateCargoType() {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/Configurations/SystemData?handler=EditCargoType");
+            xhr.onload = function (event) {
+                $('.bs-example-modal-sm').modal('hide');
+                alert("Success");
+                $('#SaveCargoType').toggleClass('hidden', false);
+                $('#UpdateCargoType').toggleClass('hidden', true);
+                location.reload();
+            };
+            xhr.onerror = function (event) {
+                console.log(event.target.response);
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            xhr.onabort = function (event) {
+                console.log(event.target.response);
+                alert("Error -(aborted), server responded with: " + event.target.response); // raw response
+            };
+            // or onerror, onabort
+            var formData = new FormData(document.getElementById("createDataForm"));
+            xhr.send(formData);
+        }
+
+        function createCountry() {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/Configurations/SystemData?handler=CreateCountry");
+            xhr.onload = function (event) {
+                $('.bs-example-modal-sm').modal('hide');
+                alert("Success"); // raw response
+                location.reload();
+            };
+            xhr.onerror = function (event) {
+                console.log(event.target.response);
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            xhr.onabort = function (event) {
+                console.log(event.target.response);
+                alert("Error -(aborted), server responded with: " + event.target.response); // raw response
+            };
+            // or onerror, onabort
+            var formData = new FormData(document.getElementById("createDataForm"));
+            xhr.send(formData);
+        }
+
+        function updateCountry() {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/Configurations/SystemData?handler=EditCountry");
+            xhr.onload = function (event) {
+                $('.bs-example-modal-sm').modal('hide');
+                alert("Success");
+                $('#SaveCountry').toggleClass('hidden', false);
+                $('#UpdateCountry').toggleClass('hidden', true);
+                location.reload();
+            };
+            xhr.onerror = function (event) {
+                console.log(event.target.response);
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            xhr.onabort = function (event) {
+                console.log(event.target.response);
+                alert("Error -(aborted), server responded with: " + event.target.response); // raw response
+            };
+            // or onerror, onabort
+            var formData = new FormData(document.getElementById("createDataForm"));
+            xhr.send(formData);
+        }
+
+    </script>
+}
+

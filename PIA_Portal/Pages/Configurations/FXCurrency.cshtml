@@ -1,0 +1,294 @@
+﻿@page
+@model PIA_Portal.Pages.Configurations.FXCurrencyModel
+@{
+    ViewData["Title"] = "FXCurrency";
+    string ThemeColour = PrefferedTheme.GetPreferedTheme();
+}
+
+<div class="page-title">
+    <h3>Fx Currencies</h3>
+    <div class="page-breadcrumb">
+        <ol class="breadcrumb">
+            <li><a href="/Index">Home</a></li>
+            <li class="active">Configurations</li>
+        </ol>
+    </div>
+</div>
+<div class="col-md-12">
+    <div class="panel panel-@ThemeColour">
+        <div class="panel-body">
+            <div class="form-inline">
+                @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionCreateNewCurrency")).Succeeded)
+                {
+                    <button style="float:left" type="button" class="btn btn-success" data-toggle="modal" onclick="showCreateModal()">Add New Currency</button>
+                }
+                @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionApproveAllCurrencyUpdates")).Succeeded)
+                {
+                    <button style="float:right" type="button" class="btn btn-success" data-toggle="modal" onclick="approveAllCurrencyUpdate()">Approve All Currency Updates</button>
+                }
+            </div>
+            @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionModifyExistingCurrency")).Succeeded)
+            {
+                <div class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                <h4 class="modal-title" id="mySmallModalLabel">New User</h4>
+                            </div>
+                            <form id="updateFXCForm" method="post" class="form-horizontal">
+                                <div class="panel panel-@ThemeColour">
+                                    <div class="panel-body">
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Name</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="MyFxCurrency.Name" readonly class="form-control m-b-sm" placeholder="Name">
+                                                <input asp-for="MyFxCurrency.Id" type="hidden" />
+                                            </div>
+                                            <span asp-validation-for="MyFxCurrency.Name" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Short Name</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="MyFxCurrency.ShortName" class="form-control m-b-sm" placeholder="Short Name">
+                                            </div>
+                                            <span asp-validation-for="MyFxCurrency.ShortName" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Description</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="MyFxCurrency.Description" class="form-control m-b-sm" placeholder="Description">
+                                            </div>
+                                            <span asp-validation-for="MyFxCurrency.Description" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Symbol</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="MyFxCurrency.Symbol" class="form-control m-b-sm" placeholder="Symbol">
+                                            </div>
+                                            <span asp-validation-for="MyFxCurrency.Symbol" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-2 control-label">Per Dollar Rate</label>
+                                            <div class="col-sm-10">
+                                                <input asp-for="MyFxCurrency.PerDollarRate" class="form-control m-b-sm" placeholder="Per Dollar Rate">
+                                            </div>
+                                            <span asp-validation-for="MyFxCurrency.PerDollarRate" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                                    <button type="button" id="UpdateProduct" class="btn btn-success" onclick="updateMyFxCurrency()">Submit</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<div id="main-wrapper">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-@ThemeColour">
+                <div class="panel-body">
+                    <div class="table-responsive">
+                        <table id="example" class="display table" style="width: 100%; cellspacing: 0;">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.FxCurrencies[0].Name)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.FxCurrencies[0].ShortName)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.FxCurrencies[0].Description)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.FxCurrencies[0].Symbol)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.FxCurrencies[0].PerDollarRate)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.FxCurrencies[0].IsActive)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.FxCurrencies[0].ModifiedDate)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.FxCurrencies[0].ModifiedByUser.Name)
+                                    </th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tfoot>
+                                <tr>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.FxCurrencies[0].Name)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.FxCurrencies[0].ShortName)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.FxCurrencies[0].Description)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.FxCurrencies[0].Symbol)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.FxCurrencies[0].PerDollarRate)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.FxCurrencies[0].IsActive)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.FxCurrencies[0].ModifiedDate)
+                                    </th>
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.FxCurrencies[0].ModifiedByUser.Name)
+                                    </th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                            <tbody id="productsBody">
+                                @foreach (var item in Model.FxCurrencies)
+                                {
+                                    <tr>
+                                        <td name="fxcName">
+                                            @Html.DisplayFor(modelItem => item.Name)
+                                        </td>
+                                        <td name="fxcSName">
+                                            @Html.DisplayFor(modelItem => item.ShortName)
+                                        </td>
+                                        <td name="fxcDesc">
+                                            @Html.DisplayFor(modelItem => item.Description)
+                                        </td>
+                                        <td name="fxcSymbol">
+                                            @Html.DisplayFor(modelItem => item.Symbol)
+                                        </td>
+                                        <td name="fxcPDR">
+                                            @Html.DisplayFor(modelItem => item.PerDollarRate)
+                                        </td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.IsActive)
+                                        </td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.ModifiedDate)
+                                        </td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.ModifiedByUser.Name)
+                                        </td>
+                                        <td>
+                                            @if ((await AuthorizationService.AuthorizeAsync(User, "PermissionModifyConfigurations")).Succeeded)
+                                            {
+                                                <a href="#" onclick="editAppVariable(this, @item.Id)">Edit</a>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!-- Row -->
+</div><!-- Main Wrapper -->
+@section Scripts{
+    <partial name="_ValidationScriptsPartial" />
+    <script type="text/javascript">
+        var modalMode = "Create";
+
+        $(document).ready(function () {
+            $('.bs-example-modal-sm').appendTo("body");
+        });
+
+        function editAppVariable(me, avID) {
+            modalMode = "edit";
+            $('#MyFxCurrency_Name').attr('readonly', true);
+            var fxcName = $(me).parent().siblings('[name=fxcName]').html().trim();
+            var fxcSName = $(me).parent().siblings('[name=fxcSName]').html().trim();
+            var fxcDesc = $(me).parent().siblings('[name=fxcDesc]').html().trim();
+            var fxcSymbol = $(me).parent().siblings('[name=fxcSymbol]').html().trim();
+            var fxcPDR = $(me).parent().siblings('[name=fxcPDR]').html().trim();
+            $('#MyFxCurrency_Id').val(avID);
+            $('#MyFxCurrency_Name').val(fxcName);
+            $('#MyFxCurrency_ShortName').val(fxcSName);
+            $('#MyFxCurrency_Description').val(fxcDesc);
+            $('#MyFxCurrency_Symbol').val(fxcSymbol);
+            $('#MyFxCurrency_PerDollarRate').val(fxcPDR);
+            $('.bs-example-modal-sm').modal('show');
+        }
+
+        function showCreateModal() {
+            modalMode = "Create";
+            $('#MyFxCurrency_Name').attr('readonly', false);
+            $('#MyFxCurrency_Id').val('');
+            $('#MyFxCurrency_Name').val('');
+            $('#MyFxCurrency_ShortName').val('');
+            $('#MyFxCurrency_Description').val('');
+            $('#MyFxCurrency_Symbol').val('');
+            $('#MyFxCurrency_PerDollarRate').val('');
+            $('.bs-example-modal-sm').modal('show');
+        }
+
+        function updateMyFxCurrency() {
+            var url = "/Configurations/FXCurrency";
+            if (modalMode == "Create") {
+                var url = "/Configurations/FXCurrency?handler=Create";
+            }
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", url);
+            xhr.onload = function (event) {
+                $('.bs-example-modal-sm').modal('hide');
+                var response = JSON.parse(event.target.response); //console.log(response);
+                alert("Success, server responded with: " + response.value); // raw response
+                location.reload();
+            };
+            xhr.onerror = function (event) {
+                console.log(event.target.response);
+                alert("Error, server responded with: " + event.target.response); // raw response
+            };
+            xhr.onabort = function (event) {
+                console.log(event.target.response);
+                alert("Error -(aborted), server responded with: " + event.target.response); // raw response
+            };
+            // or onerror, onabort
+            var formData = new FormData(document.getElementById("updateFXCForm"));
+            xhr.send(formData);
+        }
+
+        function approveAllCurrencyUpdate() {
+            var r = confirm("Are you sure?");
+            var nothing = "nothing";
+            if (r == true) {
+                $.ajax({
+                    type: "POST",
+                    url: "/Configurations/FXCurrency?handler=ApproveAllCurrencyUpdates",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    "data": nothing,
+                    beforeSend: function (xhr) {
+                        xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+                    }
+                })
+                    .done(function (response) {
+                        document.getElementById('dialog').innerHTML = 'Approved Successfully';
+                    })
+                    .fail(function (response) {
+                        document.getElementById('dialog').innerHTML = response.responseText + '<p style="text-align:center">--> Contact CBN with a screenshot of the error above. If there isnt any error above, kindly reload your page and try again. <--</p>';
+                    })
+                    .always(function () {
+                        $("#dialog").dialog("open");
+                        location.reload();
+                    });
+            } else {
+                alert("Action Canceled!");
+            }
+        }
+    </script>
+}

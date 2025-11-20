@@ -1,0 +1,241 @@
+﻿@page
+@model PIA_Portal.Pages.Reports.RejectedRFIsModel
+@{
+    ViewData["Title"] = "Rejected RFIs";
+    string ThemeColour = PrefferedTheme.GetPreferedTheme();
+}
+
+<div class="page-title">
+    <h3>Reports</h3>
+    <div class="page-breadcrumb">
+        <ol class="breadcrumb">
+            <li><a href="/Index">Home</a></li>
+            <li class="active">Rejected RFIs</li>
+        </ol>
+    </div>
+</div>
+<div class="col-md-12">
+    <div class="panel panel-@ThemeColour">
+        <div class="panel-body">
+            <div class="form-inline">
+                <div style="text-align: center">
+                    Choose Date Field and Range: <select id="dateField" class="form-control" style="height:35px; width:auto; border-radius:3px; border-top:1px" placeholder="Date Field">
+                        <option value=""> Choose a date field </option>
+                        <option value="preLiftingMeetingDate"> Pre-Lifting Meeting Date </option>
+                        <option value="commencedLoadingDate"> Commenced Loading Date </option>
+                        <option value="completedLoadingDate"> Completed Loading Date </option>
+                        <option value="nxPCreationDate"> NXP Creation Date </option>
+                        <option value="createdDate"> RFI Creation Date </option>
+                        <option value="modifiedDate"> RFI Last Modified Date </option>
+                    </select>
+                    FROM <input style="height:35px" type="date" id="dateFrom" />&nbsp;
+                    TO &nbsp; <input style="height:35px" type="date" id="dateTo" />&nbsp;&nbsp;
+                    <button type="button" onclick="FilterUsingDateField()" style="width:80px; height:35px; border-radius:3px" class="btn btn-info">Filter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="main-wrapper">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-@ThemeColour">
+                <div class="panel-body">
+                    <h5>Rejected RFIs: </h5><hr style="border:none; height:2px; background-color: #d3cccc" />
+                    <div class="table-responsive">
+                        <table id="pagecontentDT" class="display table" style="width: 100%; cellspacing: 0;">
+                            <thead>
+                                <tr>
+                                    <th>S/N</th>
+                                    <th>NXP Number</th>
+                                    <th>NXP Status</th>
+                                    <th>Time Until NXP Expiry Period</th>
+                                    <th>RFI Number</th>
+                                    <th>Exporter Name</th>
+                                    <th>Consignee Name</th>
+                                    <th>Export Terminal</th>
+                                    <th>RFI Creation Date</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tfoot>
+                                <tr>
+                                    <th>S/N</th>
+                                    <th>NXPNumber</th>
+                                    <th>NXPStatus</th>
+                                    <th>NXPExpiryPeriod</th>
+                                    <th>RFINumber</th>
+                                    <th>ExporterName</th>
+                                    <th>ConsigneeName</th>
+                                    <th>ExportTerminal</th>
+                                    <th>CreatedDate</th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!-- Row -->
+</div><!-- Main Wrapper -->
+
+@section Scripts{
+    <script type="text/javascript">
+        function toggleSearchBoxesForColumns() {
+            var checkBox = document.getElementById("searchToggle");
+            var tfootElement = $('#pagecontentDT tfoot');
+            if (checkBox.checked == true) {
+                tfootElement.removeClass('hidden');
+            } else {
+                tfootElement.addClass('hidden');
+            }
+        }
+
+        Date.prototype.withoutTime = function () {
+            var d = new Date(this);
+            d.setHours(0, 0, 0, 0);
+            return d;
+        }
+
+        function showShipmentModal(rfiId, reportType) {
+            $.get('/Partial/GetShipments?rfiId=' + rfiId + '&sType=' + reportType).done(function (response) {
+                console.log(response);
+                $("#tableOfShipments").html(response);
+                $('.createModal').modal('show');
+            });
+        }
+
+        $(document).ready(function () {
+            var myDatatableAPI = BuildDatatable();
+            myDatatableAPI.draw();
+
+            $(".dataTables_filter input").unbind().bind("input", function (e) {
+                if (this.value.length >= 3 || e.keyCode == 13) {
+                    myDatatableAPI.search(this.value).draw();
+                }
+                if (this.value == "") {
+                    myDatatableAPI.search("").draw();
+                }
+                return;
+            });
+
+            $('#pagecontentDT tfoot th').each(function () {
+                var title = $(this).text();
+                tdWidth = $(this).width();
+                tdWidth = tdWidth + tdWidth / 2;
+                var textBox;
+                if (title.toLowerCase().indexOf("time") != -1 || title.toLowerCase().indexOf("date") != -1) {
+                    textBox = $('<input type="text" placeholder="Search ' + title + '" readonly />');
+                } else {
+                    textBox = $('<input type="text" placeholder="Search ' + title + '" />');
+                }
+                textBox.width(tdWidth);
+                $(this).html(textBox);
+            });
+
+            myDatatableAPI.columns().every(function () {
+                var that = this;
+
+                $('input', this.footer()).on('keydown', function (ev) {
+                    if (ev.keyCode == 13 && that.search() !== this.value) {
+                        that
+                            .search(this.value)
+                            .draw();
+                    }
+                });
+            });
+
+            $('#pagecontentDT tfoot').addClass('hidden');
+        });
+
+        function BuildDatatable() {
+            var queryField = 'all';
+            var url = window.location.href;
+            var tableUrl = "/Reports/RejectedRFIs?handler=AllRejectedDTResponse";
+            //alert(tableUrl);
+            drcn = $("#dateField").val().toString();
+            if (drcn == undefined) { drcn = ' '; }
+            dff = $("#dateFrom").val().toString();
+            if (dff == undefined) { dff = ' '; }
+            dtf = $("#dateTo").val().toString();
+            if (dtf == undefined) { dtf = ' '; }
+
+            return $('#pagecontentDT').DataTable({
+                deferLoading: true,
+                retrieve: true,
+                pageLength: 10,
+                processing: true,
+                serverSide: true,
+                //language: {
+                //    processing: '<div id="loaderSpan" class="loading" ></div>'
+                //},
+                ajax: {
+                    url: tableUrl,
+                    type: "POST",
+                    "data": function (d) {
+                        d.dateRangeColumnName = drcn;
+                        d.dateFromField = dff;
+                        d.dateToField = dtf;
+                        return JSON.stringify(d);
+                    },
+                    beforeSend: function (xhr) {
+                        xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+                    },
+                    contentType: "application/json",
+                    dataType: "json",
+                    error: function (ex) {
+                    }
+                },
+                columns: [
+                    { data: "id", title: "No", width: "50px", class: "text-center" },
+                    { data: "nxpNumber", title: "NXP Number", width: "20%", class: "text-center" },
+                    { data: "nxpStatus", title: "NXP Status", width: "15%", class: "text-center" },
+                    { data: "nxpExpiryPeriod", title: "Time Until NXP Expiry Period", width: "15%", class: "text-center" },
+                    { data: "rfiNumber", title: "RFI Number", width: "20%", class: "text-center" },
+                    { data: "exporterName", title: "Exporter Name", width: "20%", class: "text-center" },
+                    { data: "consigneeName", title: "Consignee Name", width: "20%", class: "text-center" },
+                    { data: "exportTerminal", title: "Export Terminal", width: "15%", class: "text-center" },
+                    { data: "createdDate", title: "RFI Creation Date", width: "20%", class: "text-center" },
+                    { data: "", defaultContent: '', title: "Details", width: "35%", class: "text-center" }
+                ],
+                order: [[8, "desc"]],
+                columnDefs: [
+                    { "orderable": false, "targets": [-1, 0] },
+                    { "searchable": false, "targets": [-1, 0, 8] },
+                    { "orderable": true, "targets": [1, 2, 3, 4, 5, 6, 7, 8] },
+                    { "searchable": true, "targets": [1, 2, 3, 4, 5, 6, 7] }
+                ],
+                "drawCallback": function (settings) {
+                    if (settings.aiDisplay.length > 0) {
+                        for (var i = 0, iLen = settings.aiDisplay.length; i < iLen; i++) {
+                            var row = settings.aoData[settings.aiDisplay[i]];
+                            var rowItem = row.nTr;
+                            var rowID = row._aData.id;
+                            var last = null;
+                            $('td:eq(0)', rowItem).html(i + 1 + settings._iDisplayStart + '.');
+                            var detailsLink = '<a href="#" onclick="showShipmentModal(' + rowID + ',\'nci\')">View Shipments</a>';
+                            $('td:eq(-1)', rowItem).html(detailsLink);
+                        }
+                        var api = this.api();
+                        var rows = api.rows({ page: 'current' }).nodes();
+                        api.column(8, { page: 'current' }).data().each(function (group, i) {
+                            var dateGroup = new Date(group).withoutTime().toDateString();
+                            if (last !== dateGroup) {
+                                $(rows).eq(i).before(
+                                    '<tr class="group"><td colspan="10">' + new Date(dateGroup) + '</td></tr>'
+                                );
+                                last = dateGroup;
+                            }
+                        });
+                    }
+                }
+            });
+        }
+
+        function FilterUsingDateField() {
+            var myDatatableAPI = BuildDatatable();
+            myDatatableAPI.draw();
+        }
+    </script>
+}

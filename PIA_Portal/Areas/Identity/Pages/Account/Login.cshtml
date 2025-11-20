@@ -1,0 +1,125 @@
+﻿@page
+@model LoginModel
+
+
+@{
+    ViewData["Title"] = "Log in";
+    Layout = null;
+
+    string ThemeColour = "white";
+}
+
+
+<!DOCTYPE html>
+<html>
+<head>
+
+    <!-- Title -->
+    <title>@ViewData["Title"]</title>
+
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta charset="UTF-8">
+    <meta name="description" content="Stakeholders verification Portal (SVP)" />
+    <meta name="keywords" content="cbn,nigerian government, banks" />
+    <meta name="author" content="Steelcoders" />
+
+    <!-- Styles -->
+    <link href='http://fonts.googleapis.com/css?family=Open+Sans:400,300,600' rel='stylesheet' type='text/css'>
+    <link href="/@ThemeColour/assets/plugins/pace-master/themes/blue/pace-theme-flash.css" rel="stylesheet" />
+    <link href="/@ThemeColour/assets/plugins/uniform/css/uniform.default.min.css" rel="stylesheet" />
+    <link href="/@ThemeColour/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="/@ThemeColour/assets/plugins/fontawesome/css/font-awesome.css" rel="stylesheet" type="text/css" />
+    <link href="/@ThemeColour/assets/plugins/line-icons/simple-line-icons.css" rel="stylesheet" type="text/css" />
+    <link href="/@ThemeColour/assets/plugins/offcanvasmenueffects/css/menu_cornerbox.css" rel="stylesheet" type="text/css" />
+    <link href="/@ThemeColour/assets/plugins/waves/waves.min.css" rel="stylesheet" type="text/css" />
+    <link href="/@ThemeColour/assets/plugins/switchery/switchery.min.css" rel="stylesheet" type="text/css" />
+    <link href="/@ThemeColour/assets/plugins/3d-bold-navigation/css/style.css" rel="stylesheet" type="text/css" />
+
+    <!-- Theme Styles -->
+    <link href="/@ThemeColour/assets/css/modern.min.css" rel="stylesheet" type="text/css" />
+    <link href="/@ThemeColour/assets/css/themes/green.css" class="theme-color" rel="stylesheet" type="text/css" />
+    <link href="/@ThemeColour/assets/css/custom.css" rel="stylesheet" type="text/css" />
+
+    <script src="/@ThemeColour/assets/plugins/3d-bold-navigation/js/modernizr.js"></script>
+    <script src="/@ThemeColour/assets/plugins/offcanvasmenueffects/js/snap.svg-min.js"></script>
+
+    <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+    <script src="https://oss.maxcdn.com/html5shiv/3.7.2/html5shiv.min.js"></script>
+    <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+    <![endif]-->
+    @*<style>
+        body {
+            /*background: url(../../images/Central_Bank_of_Nigeria_Logo.png) left top no-repeat, url(../../images/Central_Bank_of_Nigeria_Logo.png) right bottom no-repeat;*/
+            background-image: url(../../images/Central_Bank_of_Nigeria_Logo.png);
+            /*background-size: 50px, 130px;*/
+        }
+        #example1ss {
+            border: 1px solid black;
+            background-image: url(../../images/Central_Bank_of_Nigeria_Logo.png);
+            background-size: 100px 80px;
+            background-repeat: no-repeat;
+            padding: 15px;
+        }
+    </style>*@
+
+</head>
+<body class="page-login">
+    <main class="page-content ">
+        <div class="page-content" style="margin-top:15%">
+            <div id="main-wrapper">
+                <div class="row page-image">
+                    <div class="col-md-6 center">
+                        <div class="login-box">
+                            <a href="#" class="logo-name text-lg text-center">Stakeholder Validation Portal</a>
+                            <p class="text-center m-t-md">Please login into your account.</p>
+                            <form method="post" class="m-t-md">
+                                <div class="form-group">
+                                    <input asp-for="Input.Username" class="form-control" placeholder="Username">
+                                </div>
+                                <div class="form-group">
+                                    <input asp-for="Input.Password" class="form-control" placeholder="Password">
+                                </div>
+                                <button type="submit" class="btn btn-success btn-block" style="border-radius:5px">Login</button>
+                                <div class="form-group">
+                                    <div class="checkbox">
+                                        <label asp-for="Input.RememberMe">
+                                            <input asp-for="Input.RememberMe" />
+                                            @Html.DisplayNameFor(m => m.Input.RememberMe)
+                                        </label>
+                                    </div>
+                                </div>
+                                @if (!String.IsNullOrWhiteSpace(ViewBag.ErrorMessage))
+                                {
+                                    <div class="form-group">
+                                        <div class="label-warning text-danger" style="border-radius:5px">
+                                            <p style="text-align:center">@ViewBag.ErrorMessage</p>
+                                        </div>
+                                    </div>
+                                }
+                                <a href="./ForgotPassword" class="display-block text-center m-t-md text-sm">Forgot Password?</a>
+                            </form>
+                            <p class="text-center m-t-xs text-sm"></p>
+                        </div>
+                    </div>
+                </div><!-- Row -->
+            </div><!-- Main Wrapper -->
+        </div><!-- Page Inner -->
+    </main><!-- Page Content -->
+    <!-- Javascripts -->
+    
+    <script src="/@ThemeColour/assets/plugins/jquery/jquery-2.1.4.min.js"></script>
+    <script src="/@ThemeColour/assets/plugins/jquery-ui/jquery-ui.min.js"></script>
+    <script src="/@ThemeColour/assets/plugins/pace-master/pace.min.js"></script>
+    <script src="/@ThemeColour/assets/plugins/jquery-blockui/jquery.blockui.js"></script>
+    <script src="/@ThemeColour/assets/plugins/bootstrap/js/bootstrap.min.js"></script>
+    <script src="/@ThemeColour/assets/plugins/jquery-slimscroll/jquery.slimscroll.min.js"></script>
+    <script src="/@ThemeColour/assets/plugins/switchery/switchery.min.js"></script>
+    <script src="/@ThemeColour/assets/plugins/uniform/jquery.uniform.min.js"></script>
+    <script src="/@ThemeColour/assets/plugins/offcanvasmenueffects/js/classie.js"></script>
+    <script src="/@ThemeColour/assets/plugins/waves/waves.min.js"></script>
+    <script src="/@ThemeColour/assets/js/modern.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+</body>
+</html>

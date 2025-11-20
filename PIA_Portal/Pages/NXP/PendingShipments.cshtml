@@ -1,0 +1,176 @@
+﻿@page
+@model PIA_Portal.Pages.NXP.PendingShipmentsModel
+@{
+    ViewBag.Title = "Pending Shipments";
+}
+
+<div id="main-wrapper">
+    <div class="wrapper wrapper-content animated fadeInRight">
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="tabs-container">
+                    <ul class="nav nav-tabs">
+                        <li class="active"><a data-toggle="tab" href="#tab-1" target="_self"> Pending Shipments List</a></li>
+                    </ul>
+                    <div class="tab-content">
+                        <div id="tab-1" class="tab-pane active">
+                            <div class="panel-heading clearfix">
+                                <h4 class="panel-title">View Pending Shipments List</h4>
+                            </div>
+                            @if (Model.TRMSSummaryShipmentResponse == null)
+                            {
+                                <h2>TRMS service not responding, unable to pull pending shipment task!</h2>
+                            }
+                            else{
+                                <div class="panel-body">
+                                    <div class="col-md-12">
+                                        <div class="panel panel-white">
+                                            <div class="panel-heading clearfix">
+                                                @{
+                                                    int totalItemsCount = Model.TRMSSummaryShipmentResponse?.responseResult?.totalElements ?? 0;
+                                                }
+                                                <form method="post">
+                                                    <div style="display: flex; align-items: center;">
+                                                        <h4 class="panel-title" style="display: inline-block; vertical-align: middle; float: left; width:100%">
+                                                            Pending Shipments on TRMS - <text>@totalItemsCount items in total.</text>
+                                                        </h4>
+                                                        <div style="display: inline-block; vertical-align: middle; float: right; text-align:right; width:100%">
+                                                            <input asp-for="Search" style="height:35px; width:250px; border-radius:3px; border-top:1px; margin-right:10px"
+                                                               placeholder="Search NXP Form Number" />
+                                                            <button type="submit" style="height:35px; border-radius:3px" class="btn btn-info">
+                                                                Search
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                            <div class="panel-body">
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>#</th>
+                                                                <th>Application Number</th>
+                                                                <th>Form Number</th>
+                                                                <th>Applicant Name</th>
+                                                                <th>Total Dollar FoB</th>
+                                                                <th>Status</th>
+                                                                <th>Current Stage Date</th>
+                                                                <th>Created At</th>
+                                                                <th>pciNumber</th>
+                                                                <th>CI Number</th>
+                                                                <th>CI Type</th>
+                                                                <th>nessLevyPayable</th>
+                                                                <th>shipmentNumber</th>
+                                                                <th style="min-width:350px">Actions</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @{
+                                                                int totalPages = Model.TRMSSummaryShipmentResponse?.responseResult?.totalPages ?? 0;
+                                                                int lastPageNumber = totalPages != 0 ? totalPages - 1 : 0;
+                                                                int pageNumber = Model.TRMSSummaryShipmentResponse?.responseResult?.pageable?.pageNumber ?? 0;
+                                                                int leftPageNumber = pageNumber == 0 ? 0 : pageNumber - 1;
+                                                                int rightPageNumber = pageNumber == lastPageNumber ? 0 : pageNumber + 1;
+                                                                int i = pageNumber * 50;
+                                                                string rightDisable, leftDisable;
+                                                                leftDisable = leftPageNumber == 0 ? "disabled" : "";
+                                                                rightDisable = rightPageNumber == 0 ? "disabled" : "";
+                                                            }
+                                                            @foreach (var rowItem in Model.TRMSSummaryShipmentResponse?.responseResult?.content)
+                                                            {
+                                                                i++;
+                                                                <tr>
+                                                                    <th scope="row">@i</th>
+                                                                    <td>@rowItem.formApplicationNumber</td>
+                                                                    <td>@rowItem.formFormNumber</td>
+                                                                    <td>@rowItem.applicantName</td>
+                                                                    <td>@rowItem.totalDollarFoB</td>
+                                                                    <td>@rowItem.statusCode</td>
+                                                                    <td>@rowItem.currentStageDate</td>
+                                                                    <td>@rowItem.createdAt</td>
+                                                                    <td>@rowItem.pciNumber</td>
+                                                                    <td>@rowItem.ciNumber</td>
+                                                                    <td>@rowItem.ciType</td>
+                                                                    <td>@rowItem.nessLevyPayable</td>
+                                                                    <td>@rowItem.shipmentNumber</td>
+                                                                    <td>
+                                                                        <div style="width:100%; text-align: center;">                                                                            
+                                                                            @*<a class="btn btn-info" onclick="showShipmentModal(167,'cci')">
+                                                                                <i class="fa fa-list-ul"> Approve/Reject</i>
+                                                                            </a>*@
+                                                                            <a class="btn btn-info" asp-page="/NXP/NXPFormDetails" asp-route-applicationNumber="@rowItem.formApplicationNumber" asp-route-viewOnly="true">
+                                                                                <i class="fa fa-list-ul"> View Details</i>
+                                                                            </a>
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                    <div class="clearfix"></div>
+                                                    <div class="btn-group" style="float:left">
+                                                        <a class="btn btn-default @leftDisable" asp-page="/NXP/Pending" asp-route-pageNo="@leftPageNumber">
+                                                            <i class="fa fa-long-arrow-left"></i>
+                                                        </a>
+                                                        <a class="btn btn-default" href="javascript: void(0);">Page: @pageNumber</a>
+                                                        <a class="btn btn-default @rightDisable" asp-page="/NXP/Pending" asp-route-pageNo="@rightPageNumber">
+                                                            <i class="fa fa-long-arrow-right"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade bs-example-modal-sm createModal" id="createModal" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" style="max-height: 780px; overflow-y: scroll;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="mySmallModalLabel">New Shipment</h4>
+            </div>
+            <hr />
+            <div class="panel panel-white">
+                <div class="panel-body" id="tableOfShipments">
+                    
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-success" id="saveShipmentbtn" onclick="saveShipment()" disabled>Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts{
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('.createModal').appendTo("body");
+        });
+
+        function showShipmentModal(rfiId, reportType) {
+            rfiId = 167;
+            reportType = 'cci';
+            $.get('/Partial/GetShipments?rfiId=' + rfiId + '&sType=' + reportType).done(function (response) {
+                console.log(response);
+                $("#tableOfShipments").html(response);
+                $('.createModal').modal('show');
+            });
+        }
+    </script>
+}
